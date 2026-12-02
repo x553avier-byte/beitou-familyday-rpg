@@ -71,11 +71,11 @@ window.TRIP_CONFIG = {
     }
   ],
 
-  // 5. ☢️ 3D 避難所大廳初始站位（對應上方 3 位成員的 id）
+  // 5. ☢️ 3D 廢土工業機庫初始站位（對應上方 3 位成員的 id）
   tavernSpots: {
-    hero1: { x:  0.0, z:  0.6, dir: "down" },
-    hero2: { x: -4.2, z: -1.6, dir: "down" },
-    hero3: { x:  4.2, z: -1.6, dir: "down" }
+    hero1: { x: -1.2, z: -2.2, dir: "down" },
+    hero2: { x: -5.2, z:  1.0, dir: "right" },
+    hero3: { x:  5.4, z: -3.2, dir: "left" }
   },
 
   // 6. 🎒 國內一日遊預設個人裝備檢查清單（3 人各一份）

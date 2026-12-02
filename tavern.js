@@ -1,110 +1,117 @@
 // =============================================================================
-// ☢️ 異塵餘生 廢土工業機庫大廳 (Three.js HD-2D 38 × 26)
-// - 採用 Banana AI 設計之 Overseer 復古 CRT 終端機貼圖 (textures/overseer_terminal.jpg)
-// - Fallout 4 紅火箭車庫風格：T-60 動力裝甲黃色液壓整備台、類比儀表檢修櫃、紅色機械工具車、
-//   油漬水泥鋼板地面、生鏽鐵管工業牆面、核子可樂維修吧檯、北投×兒樂戰術地圖桌、Vault 111 齒輪大門
-// - 全手機友善操作：隱形浮動搖桿拖曳 ＋ 點地板自動走路 ＋ 點隊友頭上冒 😊 微笑氣泡 ＋ 點設施自動互動
+// ☢️ FALLOUT 4 紅火箭廢土工業機庫 3D 大廳 (Three.js HD-2D 38 × 26 完全重製版)
+// - 徹底告別酒館格局：零中庭四柱、零對稱木桌、零地毯、零酒館吧檯
+// - 非對稱廢土車庫佈局：
+//   1. 北西：巨型半開捲門車庫入口＋廢土夕陽與摩天輪剪影
+//   2. 北中：Fallout 4 T-60 動力裝甲黃色液壓整備工作站（含右腿綠色掃描＋類比指針櫃＋洞洞板＋紅工具箱）
+//   3. 北東：傾斜水泥掩體＋圓形液壓 VAULT 111 防爆齒輪大門
+//   4. 西牆：核融合發電機組（地板黑電纜串聯全場）＋經典紅鐵殼核子可樂自動販賣機
+//   5. 東牆：Banana AI 設計之 OVERSEER 三螢幕復古 CRT 戰情控制台 ＋ 荒土無線電中繼天線塔
+//   6. 中央開闊機庫地坪：油漬龜裂水泥＋凹陷鐵網檢修溝＋廢土戰術製圖島＋移動焊接氣瓶車＋滾輪紅工具車與輪胎堆
 // =============================================================================
 (function () {
   const DIR_ROW = { down: 0, left: 1, right: 2, up: 3 };
 
-  // 超寬敞廢土工業機庫活動範圍 (38 x 26)
-  const ROOM_BOUNDS = { minX: -16.4, maxX: 16.4, minZ: -10.2, maxZ: 10.6 };
+  // 寬敞無柱廢土車庫活動範圍
+  const ROOM_BOUNDS = { minX: -16.2, maxX: 16.2, minZ: -9.8, maxZ: 10.2 };
   const OBSTACLES = [
-    // 西側核子可樂補給維修吧檯
-    { minX: -17.5, maxX: -12.6, minZ: -5.8, maxZ: 4.8 },
-    // 中央偏南「北投×兒樂 戰術全息地圖桌」
-    { minX: -2.6, maxX: 2.6, minZ: 4.0, maxZ: 6.4 },
-    // 西南角廢土工業工具長桌
-    { minX: -10.2, maxX: -7.2, minZ: 4.8, maxZ: 6.8 },
-    // 東南角廢土工業工具長桌
-    { minX: 7.4, maxX: 10.4, minZ: 4.8, maxZ: 6.8 },
-    // 四根生鏽工字鋼立柱
-    { minX: -6.9, maxX: -5.7, minZ: -3.9, maxZ: -2.7 },
-    { minX:  5.7, maxX:  6.9, minZ: -3.9, maxZ: -2.7 },
-    { minX: -6.9, maxX: -5.7, minZ:  2.4, maxZ:  3.6 },
-    { minX:  5.7, maxX:  6.9, minZ:  2.4, maxZ:  3.6 }
+    // 西北牆：核融合發電機組與變電箱
+    { minX: -17.5, maxX: -14.2, minZ: -7.2, maxZ: -1.4 },
+    // 西南牆：核子可樂自動販賣機＋補給貨箱
+    { minX: -17.5, maxX: -13.0, minZ: 2.2, maxZ: 7.6 },
+    // 北中央：T-60 動力裝甲整備工作站台座
+    { minX: -4.4, maxX: 2.2, minZ: -12.0, maxZ: -9.1 },
+    // 西中走道旁：移動式高壓氣瓶焊接推車
+    { minX: -9.9, maxX: -7.5, minZ: -2.0, maxZ: 0.3 },
+    // 偏南中央：廢土戰術全息製圖島
+    { minX: -4.6, maxX: 0.6, minZ: 4.1, maxZ: 6.7 },
+    // 東南中段：紅色滾輪工具車＋千斤頂＋輪胎油桶堆
+    { minX: 5.3, maxX: 8.6, minZ: 2.2, maxZ: 4.8 },
+    // 東牆中段：OVERSEER 復古 CRT 戰情控制台
+    { minX: 14.6, maxX: 17.8, minZ: -4.6, maxZ: 0.2 },
+    // 東南角：無線電中繼天線塔
+    { minX: 14.0, maxX: 17.5, minZ: 5.4, maxZ: 8.4 }
   ];
 
   // 角色初始站位（優先讀取 trip-data.js 的 tavernSpots）
   const DEFAULT_SPOTS = (window.TRIP_CONFIG && window.TRIP_CONFIG.tavernSpots) || {
-    hero1: { x:  0.0, z:  0.6, dir: "down" },
-    hero2: { x: -4.2, z: -1.6, dir: "down" },
-    hero3: { x:  4.2, z: -1.6, dir: "down" }
+    hero1: { x: -1.2, z: -2.2, dir: "down" },
+    hero2: { x: -5.2, z:  1.0, dir: "right" },
+    hero3: { x:  5.4, z: -3.2, dir: "left" }
   };
 
-  // 廢土機庫大廳可互動設備＆任務出口
+  // 廢土機庫可互動設備＆任務出口
   const INTERACTABLES = [
     {
       id: "power-armor-bay",
       type: "armor",
       title: "🛡️ T-60 動力裝甲整備工作站",
       actionLabel: "🎒 檢視隨身裝備＆手環清單",
-      x: 0.0,
+      x: -1.2,
       z: -9.8,
-      walkX: 0.0,
-      walkZ: -8.2,
-      radius: 3.1,
+      walkX: -1.2,
+      walkZ: -7.6,
+      radius: 3.2,
       trigger: () => { if (window.switchTab) window.switchTab("bag"); }
     },
     {
       id: "portal-osaka",
       type: "adventure",
-      title: "⚙️ VAULT 111 任務出口：新北投 × 兒樂",
+      title: "⚙️ VAULT 111 防爆齒輪大門（新北投 × 兒樂）",
       actionLabel: "⚙️ 開啟一日任務簡報",
-      x: 9.2,
-      z: -9.8,
-      walkX: 9.2,
-      walkZ: -8.2,
-      radius: 3.0,
+      x: 10.6,
+      z: -10.2,
+      walkX: 10.6,
+      walkZ: -8.0,
+      radius: 3.2,
       trigger: () => { if (window.openOsakaPortalDialog) window.openOsakaPortalDialog(); }
-    },
-    {
-      id: "portal-future",
-      type: "future",
-      title: "📡 未來荒土探索傳送門",
-      actionLabel: "📡 查看預留頻道",
-      x: 15.6,
-      z: -0.6,
-      walkX: 14.2,
-      walkZ: -0.6,
-      radius: 2.8,
-      trigger: () => { if (window.openFuturePortalDialog) window.openFuturePortalDialog(); }
     },
     {
       id: "board-guild",
       type: "board",
-      title: "🖥️ OVERSEER 任務佈告終端機",
+      title: "🖥️ OVERSEER CRT 戰情終端機",
       actionLabel: "🖥️ 閱讀終端機情報",
-      x: -5.8,
-      z: -9.8,
-      walkX: -5.8,
-      walkZ: -8.4,
-      radius: 2.9,
+      x: 15.6,
+      z: -2.2,
+      walkX: 13.4,
+      walkZ: -2.2,
+      radius: 3.1,
       trigger: () => { if (window.openGuildBoardDialog) window.openGuildBoardDialog(); }
+    },
+    {
+      id: "portal-future",
+      type: "future",
+      title: "📡 荒土無線電中繼站（未來行程）",
+      actionLabel: "📡 查看預留頻道",
+      x: 15.2,
+      z: 6.4,
+      walkX: 12.6,
+      walkZ: 5.8,
+      radius: 3.2,
+      trigger: () => { if (window.openFuturePortalDialog) window.openFuturePortalDialog(); }
     },
     {
       id: "map-table",
       type: "map",
-      title: "🗺️ 北投 × 兒樂 戰術全息地圖桌",
+      title: "🗺️ 北投 × 兒樂 戰術全息製圖島",
       actionLabel: "📅 查看一日任務時間軸",
-      x: 0.0,
-      z: 5.2,
-      walkX: 0.0,
-      walkZ: 3.1,
-      radius: 3.0,
+      x: -2.0,
+      z: 5.4,
+      walkX: -2.0,
+      walkZ: 2.8,
+      radius: 3.2,
       trigger: () => { if (window.switchTab) window.switchTab("quest"); }
     },
     {
       id: "tavern-bar",
       type: "bar",
-      title: "🥤 核子可樂廢土補給吧檯",
-      actionLabel: "🥤 領取冰鎮核子可樂",
-      x: -12.0,
-      z: -0.6,
-      walkX: -11.4,
-      walkZ: -0.6,
-      radius: 2.7,
+      title: "🥤 核子可樂自動販賣機補給站",
+      actionLabel: "🥤 投幣領取冰鎮核子可樂",
+      x: -14.2,
+      z: 4.8,
+      walkX: -11.8,
+      walkZ: 4.8,
+      radius: 3.1,
       trigger: () => { if (window.openTavernBarDialog) window.openTavernBarDialog(); }
     }
   ];
@@ -115,14 +122,13 @@
   let lastFrameTime = performance.now();
   let elapsed = 0;
 
-  let fireLight = null;
-  let fireParticles = [];
-  let chestSparkles = [];
-  let candleFlames = [];
-  let lanternLights = [];
-  let osakaRing = null;
-  let osakaCurtain = null;
-  let futureRing = null;
+  let paSpotlight = null;
+  let holoParticles = [];
+  let workLights = [];
+  let beaconMeshes = [];
+  let vaultRing = null;
+  let radioRing = null;
+  let radarDish = null;
   let targetMarker = null;
 
   const clickableMeshes = [];
@@ -139,7 +145,7 @@
   let smileTexCache = null;
 
   // ===========================================================================
-  // 高精細像素美術貼圖工具 (256x256 精繪貼圖 + AI 圖片載入)
+  // 像素／廢土工業紋理生成工具
   // ===========================================================================
   function makePixelCanvasTexture(w, h, drawFn, repeatX = 1, repeatY = 1) {
     const c = document.createElement("canvas");
@@ -160,295 +166,186 @@
     return tex;
   }
 
-  // ☢️ FALLOUT 4 紅火箭車庫：油漬龜裂水泥＋生鏽防滑鐵板地板貼圖
-  function createVaultFloorTexture() {
-    return makePixelCanvasTexture(128, 128, (ctx, w, h) => {
-      ctx.fillStyle = "#24211c";
+  // 1. 整體紅火箭廢土車庫水泥地板（單張高解析地圖，內含車道標線、油污、輪胎痕、檢修區噴漆，徹底取代重複方磚＆地毯！）
+  function createGarageFloorMasterTexture() {
+    return makePixelCanvasTexture(768, 520, (ctx, w, h) => {
+      // 基礎龜裂水泥灰棕色
+      ctx.fillStyle = "#2d2a24";
       ctx.fillRect(0, 0, w, h);
-      const shades = ["#2f2b24", "#2a2620", "#332e26", "#2c2821"];
-      for (let r = 0; r < 2; r++) {
-        for (let c = 0; c < 2; c++) {
-          const x = c * 64, y = r * 64;
-          ctx.fillStyle = shades[r * 2 + c];
-          ctx.fillRect(x + 2, y + 2, 60, 60);
-          // 磨損邊緣與油垢斑點
-          ctx.fillStyle = "rgba(180, 155, 115, 0.08)";
-          ctx.fillRect(x + 3, y + 3, 58, 2);
-          ctx.fillStyle = "rgba(15, 12, 8, 0.35)";
-          ctx.fillRect(x + 12 + c * 9, y + 18 + r * 7, 16, 10);
-          ctx.fillStyle = "rgba(138, 72, 34, 0.22)";
-          ctx.fillRect(x + 36 - c * 6, y + 40 - r * 5, 14, 9);
-          // 四角生鏽地錨螺栓
-          ctx.fillStyle = "#16130f";
-          [[6, 6], [56, 6], [6, 56], [56, 56]].forEach(([rx, ry]) => {
-            ctx.fillRect(x + rx, y + ry, 3, 3);
-          });
-          // 工業水泥龜裂細紋
-          ctx.fillStyle = "#1a1712";
-          ctx.fillRect(x + 20, y + 8, 2, 18);
-          ctx.fillRect(x + 22, y + 24, 10, 2);
+
+      // 大面積水泥分縫與色差（非酒館木板／地毯！）
+      for (let gx = 0; gx < w; gx += 96) {
+        for (let gy = 0; gy < h; gy += 86) {
+          const v = ((gx * 3 + gy * 7) % 14) - 7;
+          ctx.fillStyle = `rgb(${46 + v}, ${42 + v}, ${36 + v})`;
+          ctx.fillRect(gx + 2, gy + 2, 92, 82);
         }
       }
-      // 斑駁的廠房黑黃地坪線
-      ctx.fillStyle = "rgba(196, 146, 36, 0.22)";
-      ctx.fillRect(0, 0, w, 2);
-      ctx.fillRect(0, 0, 2, h);
-    }, 9, 6);
+
+      // 隨機油污、鏽漬與龜裂
+      const stains = [
+        [150, 140, 48, "rgba(14,12,9,0.42)"],
+        [360, 120, 62, "rgba(18,15,10,0.45)"],
+        [520, 290, 52, "rgba(130,62,24,0.22)"],
+        [230, 355, 44, "rgba(15,12,9,0.38)"],
+        [610, 155, 40, "rgba(110,55,22,0.2)"],
+        [390, 310, 56, "rgba(20,17,12,0.32)"]
+      ];
+      stains.forEach(([sx, sy, sr, col]) => {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, sr, sr * 0.65, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 從西北大捲門駛入車庫的雙道泥塵輪胎壓痕！
+      ctx.strokeStyle = "rgba(18, 15, 11, 0.36)";
+      ctx.lineWidth = 14;
+      ctx.setLineDash([10, 6]);
+      ctx.beginPath();
+      ctx.moveTo(148, 22); ctx.quadraticCurveTo(168, 175, 290, 240);
+      ctx.moveTo(192, 22); ctx.quadraticCurveTo(212, 165, 326, 224);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 褪色工業警示黃車間動線框線（Bay 01 動力裝甲檢修區 / Bay 02 出口通道）
+      ctx.strokeStyle = "rgba(204, 152, 34, 0.58)";
+      ctx.lineWidth = 5;
+      ctx.strokeRect(272, 26, 178, 134); // 動力裝甲停機坪警戒框
+      ctx.setLineDash([16, 10]);
+      ctx.strokeRect(86, 26, 148, 140);  // 西北捲門裝卸區
+      ctx.strokeRect(528, 26, 132, 134); // 東北 Vault 111 出口警戒框
+      ctx.beginPath();
+      ctx.moveTo(74, 210); ctx.lineTo(688, 210); // 中央橫向人車安全走道線
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 斑駁的廠房地坪噴漆字樣
+      ctx.fillStyle = "rgba(214, 164, 48, 0.42)";
+      ctx.font = 'bold 20px monospace';
+      ctx.fillText("BAY-01 // PA MAINTENANCE", 282, 180);
+      ctx.fillText("LOADING DOCK", 96, 184);
+      ctx.fillText("EXIT // VAULT 111", 534, 180);
+
+      // 水泥裂縫線條
+      ctx.strokeStyle = "rgba(15, 13, 10, 0.65)";
+      ctx.lineWidth = 2;
+      [[110, 260, 165, 295, 195, 285], [440, 195, 485, 242, 530, 236], [280, 410, 335, 438, 370, 468]].forEach(pts => {
+        ctx.beginPath();
+        ctx.moveTo(pts[0], pts[1]);
+        ctx.lineTo(pts[2], pts[3]);
+        ctx.lineTo(pts[4], pts[5]);
+        ctx.stroke();
+      });
+    });
   }
 
-  // ☢️ FALLOUT 4 紅火箭機庫：斑駁橄欖灰水泥牆＋生鏽瓦楞鐵板護牆＋外露鏽蝕管線
-  function createRichWallTexture() {
+  // 2. 地面凹陷檢修鐵網地溝貼圖
+  function createFloorGrateTexture() {
+    return makePixelCanvasTexture(256, 64, (ctx, w, h) => {
+      ctx.fillStyle = "#0e0c0a";
+      ctx.fillRect(0, 0, w, h);
+      // 底部微弱熱管暗橘反光
+      ctx.fillStyle = "rgba(138, 62, 20, 0.35)";
+      ctx.fillRect(10, 22, w - 20, 18);
+      // 生鏽鋼鐵格柵條
+      ctx.fillStyle = "#3a352e";
+      for (let x = 0; x < w; x += 12) ctx.fillRect(x, 0, 4, h);
+      for (let y = 0; y < h; y += 14) ctx.fillRect(0, y, w, 4);
+      // 邊緣磨損警示黃
+      ctx.fillStyle = "#a87918";
+      ctx.fillRect(0, 0, w, 4);
+      ctx.fillRect(0, h - 4, w, 4);
+    });
+  }
+
+  // 3. Fallout 4 紅火箭車庫斑駁橄欖棕水泥＋生鏽瓦楞鐵護牆
+  function createGarageWallTexture() {
     return makePixelCanvasTexture(256, 128, (ctx, w, h) => {
-      // 上半部：油煙斑駁橄欖棕水泥牆（比照 Fallout 4 紅火箭車庫牆色）
-      ctx.fillStyle = "#3f3b31";
-      ctx.fillRect(0, 0, w, 78);
-      // 垂直污漬、水痕與鏽斑
-      for (let x = 0; x < w; x += 24) {
-        ctx.fillStyle = "rgba(24, 21, 16, 0.28)";
-        ctx.fillRect(x, 0, 3, 78);
-        ctx.fillStyle = "rgba(132, 68, 30, 0.2)";
-        ctx.fillRect(x + 6, 14 + (x % 18), 8, 28);
+      ctx.fillStyle = "#3e3a30";
+      ctx.fillRect(0, 0, w, 82);
+      for (let x = 0; x < w; x += 22) {
+        ctx.fillStyle = "rgba(22, 19, 15, 0.25)";
+        ctx.fillRect(x, 0, 3, 82);
+        ctx.fillStyle = "rgba(128, 62, 26, 0.18)";
+        ctx.fillRect(x + 7, 16 + (x % 20), 9, 26);
       }
-      // 頂部生鏽工字鋼樑＋外露排氣鏽管
-      ctx.fillStyle = "#221e19";
-      ctx.fillRect(0, 0, w, 13);
-      ctx.fillStyle = "#5c4836";
-      ctx.fillRect(0, 3, w, 4);
-      ctx.fillStyle = "#7a4424";
-      ctx.fillRect(0, 9, w, 3);
-      // 垂直鏽蝕結構鋼柱＋鉚釘
-      [0, 124, 244].forEach(bx => {
-        ctx.fillStyle = "#1e1a16";
-        ctx.fillRect(bx, 0, 12, h);
-        ctx.fillStyle = "#4d463a";
-        ctx.fillRect(bx + 2, 0, 7, h);
-        ctx.fillStyle = "rgba(145, 72, 28, 0.45)";
-        ctx.fillRect(bx + 2, 26, 7, 18);
-        for (let ry = 16; ry < h - 8; ry += 18) {
-          ctx.fillStyle = "#14110e";
-          ctx.fillRect(bx + 4, ry, 3, 3);
-        }
-      });
-      // 褪色磨損的工業警示黃腰帶
-      ctx.fillStyle = "#b5851f";
-      ctx.fillRect(0, 68, w, 7);
-      ctx.fillStyle = "#2b251c";
-      for (let sx = 0; sx < w; sx += 20) {
-        ctx.fillRect(sx, 68, 7, 7);
+      // 頂部工業鋼樑與鏽管
+      ctx.fillStyle = "#201c18";
+      ctx.fillRect(0, 0, w, 12);
+      ctx.fillStyle = "#6e4024";
+      ctx.fillRect(0, 8, w, 4);
+      // 褪色黑黃廠房警示線
+      ctx.fillStyle = "#b5841c";
+      ctx.fillRect(0, 74, w, 7);
+      ctx.fillStyle = "#24201a";
+      for (let sx = 0; sx < w; sx += 22) ctx.fillRect(sx, 74, 8, 7);
+      // 下半部深色波浪瓦楞鐵板
+      ctx.fillStyle = "#292722";
+      ctx.fillRect(0, 81, w, 47);
+      for (let x = 0; x < w; x += 8) {
+        ctx.fillStyle = (x % 16 === 0) ? "#38342d" : "#1e1c18";
+        ctx.fillRect(x, 82, 4, 44);
       }
-      // 下半部：生鏽深灰瓦楞鐵板護牆
-      ctx.fillStyle = "#2c2a26";
-      ctx.fillRect(0, 75, w, 45);
-      for (let x = 12; x < w - 12; x += 10) {
-        if (Math.abs(x - 124) < 10) continue;
-        ctx.fillStyle = (x % 20 === 0) ? "#3b3831" : "#211f1b";
-        ctx.fillRect(x, 76, 5, 43);
-        if ((x * 7) % 5 === 0) {
-          ctx.fillStyle = "rgba(142, 66, 26, 0.35)";
-          ctx.fillRect(x, 94, 5, 22);
-        }
-      }
-      // 底部厚重黑黃警示防撞踢腳板
-      ctx.fillStyle = "#171512";
-      ctx.fillRect(0, 120, w, 8);
-      ctx.fillStyle = "#c28e1e";
-      for (let x = 0; x < w; x += 16) {
-        ctx.fillRect(x, 121, 8, 6);
-      }
+      ctx.fillStyle = "rgba(135, 62, 24, 0.28)";
+      ctx.fillRect(18, 96, 46, 26);
+      ctx.fillRect(154, 92, 62, 30);
     }, 6, 1);
   }
 
-  // ☢️ 廢土機庫防爆鐵柵窗（望見夕陽塵霧與兒童新樂園摩天輪剪影）
-  function createArchWindowTexture() {
-    return makePixelCanvasTexture(128, 160, (ctx, w, h) => {
-      ctx.fillStyle = "#1f1c18";
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#4d4438";
-      ctx.fillRect(4, 4, w - 8, h - 8);
-      ctx.fillStyle = "#8a5228";
-      ctx.fillRect(8, 8, w - 16, h - 16);
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(14, 14, w - 28, h - 28);
-      ctx.clip();
-
-      const sky = ctx.createLinearGradient(0, 14, 0, h - 14);
-      sky.addColorStop(0, "#29231b");
-      sky.addColorStop(0.45, "#5c4a32");
-      sky.addColorStop(0.8, "#b87a35");
-      sky.addColorStop(1, "#df9f47");
-      ctx.fillStyle = sky;
-      ctx.fillRect(14, 14, w - 28, h - 28);
-
-      // 遠方山巒與摩天輪剪影（兒童新樂園彩蛋）
-      ctx.fillStyle = "#261f18";
-      ctx.beginPath();
-      ctx.moveTo(14, 146); ctx.lineTo(42, 102); ctx.lineTo(76, 124);
-      ctx.lineTo(100, 98); ctx.lineTo(114, 146); ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "#f2c15a";
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(82, 92, 16, 0, Math.PI * 2); ctx.stroke();
-
-      // 工業防爆鐵柵網格
-      ctx.fillStyle = "#24201b";
-      ctx.fillRect(w / 2 - 3, 14, 6, h - 28);
-      ctx.fillRect(14, 52, w - 28, 5);
-      ctx.fillRect(14, 98, w - 28, 5);
-      ctx.restore();
-    });
-  }
-
-  // 🖥️ 備用 OVERSEER CRT 終端機貼圖（主視覺優先載入 Banana 生成之 textures/overseer_terminal.jpg）
-  function createQuestBoardTexture() {
-    return makePixelCanvasTexture(256, 160, (ctx, w, h) => {
-      ctx.fillStyle = "#08140d";
-      ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = "#3dff85";
-      ctx.lineWidth = 5;
-      ctx.strokeRect(4, 4, w - 8, h - 8);
-      ctx.fillStyle = "#1ec960";
-      ctx.fillRect(10, 10, w - 20, 20);
-      ctx.fillStyle = "#04140a";
-      ctx.font = 'bold 13px monospace';
-      ctx.fillText("OVERSEER // MISSION CRT", 24, 24);
-      ctx.fillStyle = "#3dff85";
-      for (let ly = 42; ly < 142; ly += 12) {
-        ctx.fillRect(16, ly, 126 - ((ly * 11) % 38), 4);
+  // 4. 西北巨型車庫捲門與廢土夕陽外景貼圖
+  function createRollerShutterTexture() {
+    return makePixelCanvasTexture(256, 192, (ctx, w, h) => {
+      // 上半部：捲起到一半的生鏽波浪鋼捲門
+      ctx.fillStyle = "#484237";
+      ctx.fillRect(0, 0, w, 108);
+      for (let y = 0; y < 108; y += 12) {
+        ctx.fillStyle = "#26221c";
+        ctx.fillRect(0, y, w, 3);
+        ctx.fillStyle = "rgba(145, 72, 28, 0.28)";
+        ctx.fillRect((y * 7) % 180, y + 3, 52, 6);
       }
-      ctx.strokeStyle = "#3dff85";
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(196, 88, 36, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(196, 88, 20, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = "#f5ca3c";
-      ctx.beginPath(); ctx.arc(204, 78, 5, 0, Math.PI * 2); ctx.fill();
-    });
-  }
-
-  // 🥤 廢土核子可樂補給吧檯正面（鏽蝕瓦楞鐵皮＋紅白褪色條紋＋黑黃防撞底條）
-  function createBarFrontTexture() {
-    return makePixelCanvasTexture(256, 96, (ctx, w, h) => {
-      ctx.fillStyle = "#2b2620";
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#6e2520";
-      ctx.fillRect(0, 6, w, 16);
-      ctx.fillStyle = "#3b352d";
-      ctx.fillRect(0, 22, w, h - 36);
-      for (let x = 8; x < w - 12; x += 32) {
-        ctx.fillStyle = "#25211c";
-        ctx.fillRect(x, 26, 26, 50);
-        ctx.fillStyle = "#4a4339";
-        ctx.fillRect(x + 3, 29, 20, 44);
-        ctx.fillStyle = "rgba(148, 70, 26, 0.35)";
-        ctx.fillRect(x + 5, 52, 14, 16);
-      }
-      ctx.fillStyle = "#171410";
-      ctx.fillRect(0, h - 14, w, 14);
-      ctx.fillStyle = "#c9961c";
-      for (let sx = 0; sx < w; sx += 18) {
-        ctx.fillRect(sx, h - 10, 9, 6);
-      }
-    });
-  }
-
-  // ☢️ 廢土生鏽油桶貼圖（斑駁黃黑輻射警示帶＋鐵鏽流痕）
-  function createBarrelTexture() {
-    return makePixelCanvasTexture(64, 64, (ctx, w, h) => {
-      ctx.fillStyle = "#4d4336";
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#b88418";
-      ctx.fillRect(0, 19, w, 26);
-      // 鏽斑與油漬
-      ctx.fillStyle = "rgba(128, 54, 20, 0.55)";
-      ctx.fillRect(6, 4, 14, 18);
-      ctx.fillRect(42, 34, 16, 22);
-      [10, 48].forEach(hy => {
-        ctx.fillStyle = "#1e1a16";
-        ctx.fillRect(0, hy, w, 6);
-        ctx.fillStyle = "#695c4d";
-        ctx.fillRect(0, hy + 1, w, 2);
-      });
-      // 中央輻射警告圓點
-      ctx.fillStyle = "#1a1714";
-      ctx.beginPath(); ctx.arc(32, 32, 8, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#d9a520";
-      ctx.beginPath(); ctx.arc(32, 32, 3.5, 0, Math.PI * 2); ctx.fill();
-    });
-  }
-
-  // 🔧 廢土工業金屬檢修工作桌面貼圖
-  function createFeastTableTexture() {
-    return makePixelCanvasTexture(192, 128, (ctx, w, h) => {
-      ctx.fillStyle = "#292520";
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#403b33";
-      ctx.fillRect(6, 6, w - 12, h - 12);
-      // 刮痕與油漬
-      ctx.fillStyle = "rgba(138, 66, 28, 0.35)";
-      ctx.fillRect(24, 22, 42, 26);
-      ctx.fillRect(118, 68, 48, 30);
+      // 捲門底緣黑黃警示條
       ctx.fillStyle = "#c28e1e";
-      ctx.fillRect(6, 6, w - 12, 4);
-      ctx.fillRect(6, h - 10, w - 12, 4);
+      ctx.fillRect(0, 98, w, 10);
+      ctx.fillStyle = "#1c1914";
+      for (let x = 0; x < w; x += 24) ctx.fillRect(x, 98, 12, 10);
+
+      // 下半部：透過安全防爆鐵柵看到的廢土夕陽與兒童新樂園摩天輪剪影！
+      const sky = ctx.createLinearGradient(0, 108, 0, h);
+      sky.addColorStop(0, "#5e472e");
+      sky.addColorStop(0.55, "#b87632");
+      sky.addColorStop(1, "#e3a64b");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 108, w, h - 108);
+
+      // 遠山與摩天輪剪影
+      ctx.fillStyle = "#241d15";
+      ctx.beginPath();
+      ctx.moveTo(0, h); ctx.lineTo(0, 152); ctx.lineTo(54, 134); ctx.lineTo(118, 148);
+      ctx.lineTo(178, 128); ctx.lineTo(w, 146); ctx.lineTo(w, h); ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#f2c65a";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(178, 136, 20, 0, Math.PI * 2); ctx.stroke();
+
+      // 粗重工業安全鐵柵欄
+      ctx.fillStyle = "#1b1814";
+      for (let bx = 28; bx < w; bx += 36) ctx.fillRect(bx, 108, 5, h - 108);
+      ctx.fillRect(0, 148, w, 5);
     });
   }
 
-  // ☢️ 廢土機庫中央鋼鐵檢修地墊（斑駁防滑鐵板＋黑黃警示框＋VAULT GARAGE 噴漆）
-  function createGrandRugTexture() {
-    return makePixelCanvasTexture(256, 160, (ctx, w, h) => {
-      ctx.fillStyle = "#1c1915";
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#312d26";
-      ctx.fillRect(10, 8, w - 20, h - 16);
-      // 外圈黑黃斜紋警戒框
-      ctx.strokeStyle = "#c4901d";
-      ctx.lineWidth = 6;
-      ctx.strokeRect(14, 12, w - 28, h - 24);
-      ctx.fillStyle = "#1c1915";
-      for (let i = 14; i < w - 20; i += 22) {
-        ctx.fillRect(i, 9, 10, 7);
-        ctx.fillRect(i, h - 16, 10, 7);
-      }
-      // 油污與鏽蝕斑塊
-      ctx.fillStyle = "rgba(18, 15, 11, 0.38)";
-      ctx.beginPath(); ctx.arc(62, 54, 22, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "rgba(130, 62, 24, 0.25)";
-      ctx.beginPath(); ctx.arc(198, 112, 26, 0, Math.PI * 2); ctx.fill();
-      // 中央斑駁齒輪噴漆標誌
-      const mx = w / 2, my = h / 2;
-      ctx.fillStyle = "#b5851f";
-      for (let a = 0; a < 8; a++) {
-        const ang = (a * Math.PI) / 4;
-        ctx.save();
-        ctx.translate(mx, my);
-        ctx.rotate(ang);
-        ctx.fillRect(-7, -40, 14, 14);
-        ctx.restore();
-      }
-      ctx.beginPath(); ctx.arc(mx, my, 32, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#2b2720";
-      ctx.beginPath(); ctx.arc(mx, my, 23, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#d9a72e";
-      ctx.font = 'bold 17px monospace';
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("GARAGE", mx, my + 1);
-    });
-  }
-
-  // 📟 動力裝甲站左側：Fallout 4 黃色類比指針檢修儀表盤貼圖（比照紅火箭車庫截圖！）
+  // 5. Fallout 4 黃色類比指針檢修儀表櫃貼圖（比照截圖左側黃箱）
   function createGaugeConsoleTexture() {
     return makePixelCanvasTexture(128, 128, (ctx, w, h) => {
       ctx.fillStyle = "#9c7316";
       ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#2e261b";
+      ctx.fillStyle = "#2c2419";
       ctx.fillRect(6, 6, w - 12, h - 12);
-      // 2 排 × 3 個復古發黃指針表頭
       for (let r = 0; r < 2; r++) {
         for (let c = 0; c < 3; c++) {
-          const cx = 26 + c * 38;
-          const cy = 32 + r * 40;
+          const cx = 26 + c * 38, cy = 32 + r * 40;
           ctx.fillStyle = "#191510";
           ctx.fillRect(cx - 15, cy - 15, 30, 30);
           ctx.fillStyle = "#d9c79a";
@@ -461,7 +358,6 @@
           ctx.stroke();
         }
       }
-      // 下方工業旋鈕與開關
       for (let sx = 20; sx < 112; sx += 22) {
         ctx.fillStyle = "#7a3b1e";
         ctx.beginPath(); ctx.arc(sx, 104, 6, 0, Math.PI * 2); ctx.fill();
@@ -471,18 +367,15 @@
     });
   }
 
-  // 🔨 動力裝甲站右側：木質工具洞洞板貼圖（扳手、鋸子、夾鉗，比照紅火箭車庫截圖！）
+  // 6. 工具洞洞板貼圖（比照截圖右側）
   function createPegboardTexture() {
     return makePixelCanvasTexture(128, 128, (ctx, w, h) => {
       ctx.fillStyle = "#5c4a35";
       ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = "#3a2e20";
       for (let y = 10; y < h - 8; y += 10) {
-        for (let x = 10; x < w - 8; x += 10) {
-          ctx.fillRect(x, y, 2, 2);
-        }
+        for (let x = 10; x < w - 8; x += 10) ctx.fillRect(x, y, 2, 2);
       }
-      // 懸掛的生鏽鋸子與扳手剪影
       ctx.fillStyle = "#2b2926";
       ctx.fillRect(16, 22, 10, 46);
       ctx.fillRect(14, 18, 14, 8);
@@ -495,113 +388,118 @@
     });
   }
 
-  // 🥤 核子可樂＆醫療針＆機油罐生鏽鐵架貼圖
-  function createBarShelfTexture() {
-    return makePixelCanvasTexture(220, 128, (ctx, w, h) => {
-      ctx.fillStyle = "#221e19";
+  // 7. 經典紅鐵殼 NUKA-COLA 自動販賣機正面貼圖
+  function createNukaVendingTexture() {
+    return makePixelCanvasTexture(128, 224, (ctx, w, h) => {
+      ctx.fillStyle = "#8f221b";
       ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#332e27";
-      ctx.fillRect(6, 6, w - 12, h - 12);
-      const bottleColors = ["#38e8ff", "#d9362e", "#52ff96", "#d9a223", "#38e8ff", "#d9362e"];
-      [28, 66, 104].forEach((sy, r) => {
-        ctx.fillStyle = "#1a1714";
-        ctx.fillRect(6, sy + 14, w - 12, 8);
-        ctx.fillStyle = "#8f5226";
-        ctx.fillRect(8, sy + 16, w - 16, 3);
-        for (let bx = 18; bx < w - 24; bx += 18) {
-          const col = bottleColors[(bx + r * 3) % bottleColors.length];
-          ctx.fillStyle = "#12100d";
-          ctx.fillRect(bx - 1, sy - 4, 12, 18);
-          ctx.fillStyle = col;
-          ctx.fillRect(bx + 1, sy, 8, 13);
-          ctx.fillStyle = "rgba(255,255,255,0.75)";
-          ctx.fillRect(bx + 2, sy + 2, 2, 6);
+      // 鏽斑與刮漆
+      ctx.fillStyle = "rgba(84, 38, 18, 0.5)";
+      ctx.fillRect(4, 150, 26, 48);
+      ctx.fillRect(92, 24, 28, 40);
+      // 頂部發光復古標牌
+      ctx.fillStyle = "#f2e1b8";
+      ctx.fillRect(12, 14, w - 24, 34);
+      ctx.fillStyle = "#9e1c14";
+      ctx.font = 'bold 17px monospace';
+      ctx.textAlign = "center";
+      ctx.fillText("NUKA-COLA", w / 2, 37);
+      // 發光量子可樂展示櫥窗
+      ctx.fillStyle = "#10242c";
+      ctx.fillRect(16, 58, 60, 96);
+      ctx.strokeStyle = "#c9bfa8";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(16, 58, 60, 96);
+      for (let row = 0; row < 3; row++) {
+        const y = 72 + row * 28;
+        for (let col = 0; col < 3; col++) {
+          ctx.fillStyle = (row + col) % 2 === 0 ? "#38e8ff" : "#e0382d";
+          ctx.fillRect(23 + col * 17, y, 10, 18);
         }
-      });
-    });
-  }
-
-  // 🧰 廢土紅黑工業零件工具櫃貼圖
-  function createBookshelfTexture() {
-    return makePixelCanvasTexture(128, 160, (ctx, w, h) => {
-      ctx.fillStyle = "#241f1a";
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#7a241d";
-      ctx.fillRect(8, 8, w - 16, h - 16);
-      for (let row = 0; row < 5; row++) {
-        const y = 14 + row * 28;
-        ctx.fillStyle = "#912c24";
-        ctx.fillRect(14, y, w - 28, 22);
-        ctx.fillStyle = "#291815";
-        ctx.fillRect(14, y + 20, w - 28, 3);
-        // 銀灰生鏽金屬抽屜手把
-        ctx.fillStyle = "#b5aba0";
-        ctx.fillRect(w / 2 - 22, y + 7, 44, 5);
-        // 磨損刮漆鏽痕
-        ctx.fillStyle = "rgba(92, 46, 22, 0.45)";
-        ctx.fillRect(16 + (row * 17) % 50, y + 2, 18, 10);
       }
+      // 右側投幣口＆按鈕面板
+      ctx.fillStyle = "#2b2824";
+      ctx.fillRect(84, 64, 30, 82);
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = i === 0 ? "#38e8ff" : "#d9a223";
+        ctx.fillRect(91, 74 + i * 16, 16, 9);
+      }
+      // 底部取物口
+      ctx.fillStyle = "#181512";
+      ctx.fillRect(18, 168, w - 36, 38);
+      ctx.fillStyle = "#4d463d";
+      ctx.fillRect(22, 172, w - 44, 6);
     });
   }
 
-  // ⚙️ 巨型生鏽鋼鐵 VAULT 111 齒輪防爆大門貼圖
-  function createOsakaPortalArtTexture() {
-    return makePixelCanvasTexture(192, 192, (ctx, w, h) => {
+  // 8. 巨型生鏽 VAULT 111 圓形防爆齒輪門貼圖
+  function createVaultBlastDoorTexture() {
+    return makePixelCanvasTexture(256, 256, (ctx, w, h) => {
       ctx.fillStyle = "#1a1714";
       ctx.fillRect(0, 0, w, h);
-      // 門框斑駁黑黃警示條
-      for (let i = 0; i < w; i += 16) {
-        ctx.fillStyle = (i % 32 === 0) ? "#c28e1e" : "#221e1a";
-        ctx.fillRect(i, 0, 16, 12);
-        ctx.fillRect(i, h - 12, 16, 12);
-      }
       const cx = w / 2, cy = h / 2;
-      // 巨型鏽蝕鋼鐵齒輪門
-      ctx.fillStyle = "#5c5549";
+      // 外圈水泥洞口陰影
+      ctx.fillStyle = "#0e0c0a";
+      ctx.beginPath(); ctx.arc(cx, cy, 114, 0, Math.PI * 2); ctx.fill();
+      // 巨型 8 齒鋼鐵防爆門
+      ctx.fillStyle = "#5c5548";
       for (let a = 0; a < 8; a++) {
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate((a * Math.PI) / 4);
-        ctx.fillRect(-14, -76, 28, 26);
+        ctx.fillRect(-20, -106, 40, 36);
         ctx.restore();
       }
-      ctx.beginPath(); ctx.arc(cx, cy, 62, 0, Math.PI * 2); ctx.fill();
-      // 鐵鏽斑塊
+      ctx.beginPath(); ctx.arc(cx, cy, 86, 0, Math.PI * 2); ctx.fill();
+      // 鏽蝕與金屬磨損
       ctx.fillStyle = "rgba(135, 62, 24, 0.45)";
-      ctx.beginPath(); ctx.arc(cx - 24, cy - 16, 20, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(cx + 22, cy + 20, 18, 0, Math.PI * 2); ctx.fill();
-
-      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(cx - 32, cy - 20, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 30, cy + 28, 22, 0, Math.PI * 2); ctx.fill();
+      // 褪色 Vault 黃色外環
+      ctx.lineWidth = 10;
       ctx.strokeStyle = "#c9961c";
-      ctx.beginPath(); ctx.arc(cx, cy, 52, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = "#363129";
-      ctx.beginPath(); ctx.arc(cx, cy, 46, 0, Math.PI * 2); ctx.fill();
-      // Pip-Boy 綠色解鎖環與編號
+      ctx.beginPath(); ctx.arc(cx, cy, 72, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "#332e26";
+      ctx.beginPath(); ctx.arc(cx, cy, 62, 0, Math.PI * 2); ctx.fill();
+      // 綠色解鎖燈環與編號
       ctx.strokeStyle = "#3dff85";
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(cx, cy, 36, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(cx, cy, 48, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = "#e0ad2b";
-      ctx.font = 'bold 28px monospace';
+      ctx.font = 'bold 42px monospace';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("111", cx, cy - 8);
+      ctx.fillText("111", cx, cy - 10);
       ctx.fillStyle = "#52ff96";
-      ctx.font = 'bold 13px "Microsoft JhengHei", sans-serif';
-      ctx.fillText("新北投×兒樂", cx, cy + 18);
+      ctx.font = 'bold 17px "Microsoft JhengHei", sans-serif';
+      ctx.fillText("新北投×兒樂", cx, cy + 24);
     });
   }
 
-  // 🗺️ Pip-Boy 螢光綠戰術全息地圖桌（新北投 ➔ 百鬼夜行 ➔ 兒童新樂園）
-  function createDetailedKansaiMapTexture() {
+  // 9. 備用 Overseer CRT 貼圖（實際主畫面載入 Banana AI textures/overseer_terminal.jpg）
+  function createFallbackOverseerTexture() {
+    return makePixelCanvasTexture(256, 144, (ctx, w, h) => {
+      ctx.fillStyle = "#08140d";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#3dff85";
+      ctx.lineWidth = 5;
+      ctx.strokeRect(4, 4, w - 8, h - 8);
+      ctx.fillStyle = "#3dff85";
+      ctx.font = 'bold 16px monospace';
+      ctx.fillText("OVERSEER TERMINAL", 36, 48);
+    });
+  }
+
+  // 10. Pip-Boy 螢光綠戰術全息地圖桌貼圖
+  function createTacticalMapTexture() {
     return makePixelCanvasTexture(384, 224, (ctx, w, h) => {
       ctx.fillStyle = "#292520";
       ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#08170e";
+      ctx.fillStyle = "#07170d";
       ctx.fillRect(14, 14, w - 28, h - 28);
       ctx.strokeStyle = "#3dff85";
       ctx.lineWidth = 3;
       ctx.strokeRect(14, 14, w - 28, h - 28);
-      // 雷達座標格線
       ctx.strokeStyle = "rgba(61, 255, 133, 0.2)";
       ctx.lineWidth = 1;
       for (let x = 38; x < w - 20; x += 28) {
@@ -610,7 +508,6 @@
       for (let y = 38; y < h - 20; y += 28) {
         ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(w - 16, y); ctx.stroke();
       }
-      // 台北北投→士林任務路線虛線
       ctx.strokeStyle = "#e5b22c";
       ctx.lineWidth = 4;
       ctx.setLineDash([8, 5]);
@@ -620,7 +517,6 @@
       ctx.lineTo(298, 152);
       ctx.stroke();
       ctx.setLineDash([]);
-      // 3 個任務光點與標籤
       [[76, 68, "11:00 新北投"], [186, 98, "百鬼夜行展"], [298, 152, "15:00 兒童新樂園"]].forEach(([px, py, lbl]) => {
         ctx.fillStyle = "#3dff85";
         ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
@@ -631,33 +527,24 @@
     });
   }
 
-  // 🏗️ 生鏽工字鋼柱貼圖
-  function createPillarWoodTexture() {
-    return makePixelCanvasTexture(64, 160, (ctx, w, h) => {
-      ctx.fillStyle = "#36312a";
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#4d463c";
-      ctx.fillRect(10, 0, w - 20, h);
-      ctx.fillStyle = "rgba(138, 62, 24, 0.42)";
-      ctx.fillRect(10, 28, w - 20, 34);
-      ctx.fillRect(10, 102, w - 20, 26);
-      [14, 76, 138].forEach(by => {
-        ctx.fillStyle = "#1c1814";
-        ctx.fillRect(0, by, w, 12);
-        ctx.fillStyle = "#c28e1e";
-        ctx.fillRect(0, by + 3, w, 5);
-      });
-    });
-  }
-
-  function createStoneBaseTexture() {
+  // 11. 生鏽黃黑輻射油桶貼圖
+  function createBarrelTexture() {
     return makePixelCanvasTexture(64, 64, (ctx, w, h) => {
-      ctx.fillStyle = "#26231e";
+      ctx.fillStyle = "#4d4336";
       ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#3b362e";
-      ctx.fillRect(2, 2, w - 4, h - 4);
       ctx.fillStyle = "#b88418";
-      ctx.fillRect(0, 0, w, 6);
+      ctx.fillRect(0, 19, w, 26);
+      ctx.fillStyle = "rgba(128, 54, 20, 0.55)";
+      ctx.fillRect(6, 4, 14, 18);
+      ctx.fillRect(42, 34, 16, 22);
+      [10, 48].forEach(hy => {
+        ctx.fillStyle = "#1e1a16";
+        ctx.fillRect(0, hy, w, 6);
+      });
+      ctx.fillStyle = "#1a1714";
+      ctx.beginPath(); ctx.arc(32, 32, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#d9a520";
+      ctx.beginPath(); ctx.arc(32, 32, 3.5, 0, Math.PI * 2); ctx.fill();
     });
   }
 
@@ -667,7 +554,7 @@
     const ctx = c.getContext("2d");
     const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
     g.addColorStop(0, "rgba(255, 224, 148, 0.92)");
-    g.addColorStop(0.45, "rgba(235, 162, 62, 0.38)");
+    g.addColorStop(0.45, "rgba(235, 162, 62, 0.36)");
     g.addColorStop(1, "rgba(180, 100, 30, 0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 64, 64);
@@ -676,32 +563,28 @@
     return tex;
   }
 
-  function createSignSprite(text, bgColor = "#0b2417", borderColor = "#f5ca3c", textColor = "#52ff96") {
+  function createSignSprite(text, bgColor = "#1c1812", borderColor = "#c9961c", textColor = "#ffd670") {
     const c = document.createElement("canvas");
-    c.width = 420;
+    c.width = 430;
     c.height = 82;
     const ctx = c.getContext("2d");
-
-    ctx.fillStyle = "#040d08";
+    ctx.fillStyle = "#080705";
     ctx.fillRect(0, 0, c.width, c.height);
     ctx.fillStyle = borderColor;
     ctx.fillRect(4, 4, c.width - 8, c.height - 8);
     ctx.fillStyle = bgColor;
     ctx.fillRect(9, 9, c.width - 18, c.height - 18);
-
-    ctx.font = 'bold 28px "DotGothic16", "Microsoft JhengHei", sans-serif';
+    ctx.font = 'bold 27px "DotGothic16", "Microsoft JhengHei", sans-serif';
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#031209";
+    ctx.fillStyle = "#080705";
     ctx.fillText(text, c.width / 2 + 2, c.height / 2 + 3);
     ctx.fillStyle = textColor;
     ctx.fillText(text, c.width / 2, c.height / 2 + 1);
-
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
-    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
-    const sp = new THREE.Sprite(mat);
-    sp.scale.set(4.3, 0.86, 1);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sp.scale.set(4.3, 0.84, 1);
     sp.renderOrder = 20;
     return sp;
   }
@@ -711,29 +594,17 @@
     c.width = 256;
     c.height = 68;
     const ctx = c.getContext("2d");
-
-    const bg = isCurrent ? "rgba(27, 75, 138, 0.94)" : "rgba(8, 26, 17, 0.9)";
+    const bg = isCurrent ? "rgba(38, 30, 16, 0.94)" : "rgba(12, 24, 16, 0.9)";
     const border = isCurrent ? "#f5ca3c" : "#3dff85";
-
     ctx.fillStyle = bg;
-    ctx.beginPath();
-    ctx.roundRect(12, 10, 232, 48, 12);
-    ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = border;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(38, 34, 8, 0, Math.PI * 2);
-    ctx.fillStyle = isOnline ? "#3dff85" : "#6c8c78";
-    ctx.fill();
-
+    ctx.beginPath(); ctx.roundRect(12, 10, 232, 48, 12); ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = border; ctx.stroke();
+    ctx.beginPath(); ctx.arc(38, 34, 8, 0, Math.PI * 2);
+    ctx.fillStyle = isOnline ? "#3dff85" : "#6c8c78"; ctx.fill();
     ctx.font = 'bold 27px "DotGothic16", "Microsoft JhengHei", sans-serif';
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillStyle = isCurrent ? "#ffe985" : "#d9ffe7";
     ctx.fillText(name + (isCurrent ? " ★" : ""), 140, 35);
-
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
@@ -742,251 +613,267 @@
   function getSmileBubbleTexture() {
     if (smileTexCache) return smileTexCache;
     const c = document.createElement("canvas");
-    c.width = 128;
-    c.height = 128;
+    c.width = 128; c.height = 128;
     const ctx = c.getContext("2d");
-
     ctx.fillStyle = "#3b1908";
     ctx.beginPath(); ctx.roundRect(14, 10, 100, 86, 22); ctx.fill();
     ctx.beginPath(); ctx.moveTo(48, 92); ctx.lineTo(64, 118); ctx.lineTo(80, 92); ctx.closePath(); ctx.fill();
-
     ctx.fillStyle = "#fff9e6";
     ctx.beginPath(); ctx.roundRect(20, 16, 88, 74, 17); ctx.fill();
     ctx.beginPath(); ctx.moveTo(54, 88); ctx.lineTo(64, 108); ctx.lineTo(74, 88); ctx.closePath(); ctx.fill();
-
     ctx.fillStyle = "#ffd54f";
     ctx.beginPath(); ctx.arc(64, 53, 27, 0, Math.PI * 2); ctx.fill();
     ctx.lineWidth = 3.5; ctx.strokeStyle = "#8a4b08"; ctx.stroke();
-
     ctx.fillStyle = "rgba(255, 110, 110, 0.55)";
     ctx.beginPath(); ctx.ellipse(47, 57, 6, 4, 0, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.ellipse(81, 57, 6, 4, 0, 0, Math.PI * 2); ctx.fill();
-
     ctx.strokeStyle = "#4a2206";
     ctx.lineWidth = 4; ctx.lineCap = "round";
     ctx.beginPath(); ctx.arc(53, 50, 5.5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
     ctx.beginPath(); ctx.arc(75, 50, 5.5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
     ctx.beginPath(); ctx.arc(64, 56, 9, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-
     smileTexCache = new THREE.CanvasTexture(c);
     smileTexCache.colorSpace = THREE.SRGBColorSpace;
     return smileTexCache;
   }
 
   // ===========================================================================
-  // 建立 38 × 26 異塵餘生 廢土工業機庫環境 (Fallout 4 Red Rocket Garage 風格)
+  // 建立全新 38 × 26 Fallout 4 紅火箭廢土工業車庫環境（零酒館格局！）
   // ===========================================================================
-  function buildTavernEnvironment() {
+  function buildGarageEnvironment() {
     const texLoader = new THREE.TextureLoader();
 
-    // 共用廢土工業生鏽鋼鐵、斑駁警示黃、紅工具箱、動力裝甲橄欖鋼材質
-    const oakDark = new THREE.MeshStandardMaterial({ color: 0x322d26, roughness: 0.78, metalness: 0.42 });
-    const oakTop = new THREE.MeshStandardMaterial({ color: 0x4d463b, roughness: 0.72, metalness: 0.38 });
-    const brassMat = new THREE.MeshStandardMaterial({ color: 0xc9961c, emissive: 0x2b1d00, roughness: 0.55, metalness: 0.42 });
-    const ironDarkMat = new THREE.MeshStandardMaterial({ color: 0x211e1a, roughness: 0.72, metalness: 0.58 });
-    const rustMat = new THREE.MeshStandardMaterial({ color: 0x7d3f20, roughness: 0.88, metalness: 0.32 });
-    const copperMat = new THREE.MeshStandardMaterial({ color: 0x8f4e28, roughness: 0.62, metalness: 0.52 });
-    const toolRedMat = new THREE.MeshStandardMaterial({ color: 0x94271e, roughness: 0.64, metalness: 0.35 });
-    const armorOliveMat = new THREE.MeshStandardMaterial({ color: 0x6c6d58, roughness: 0.52, metalness: 0.58 });
-    const armorSteelMat = new THREE.MeshStandardMaterial({ color: 0x56544e, roughness: 0.48, metalness: 0.66 });
-    const toriiRed = new THREE.MeshStandardMaterial({ color: 0x5c3c24, roughness: 0.74, metalness: 0.44 });
-    const toriiDark = new THREE.MeshStandardMaterial({ color: 0xc28e1e, roughness: 0.58, metalness: 0.36 });
-    const stoneBaseTex = createStoneBaseTexture();
-    const stoneBaseMat = new THREE.MeshStandardMaterial({ map: stoneBaseTex, roughness: 0.86, metalness: 0.28 });
+    // 共用廢土工業材質
+    const steelDark = new THREE.MeshStandardMaterial({ color: 0x24211c, roughness: 0.72, metalness: 0.56 });
+    const steelMid = new THREE.MeshStandardMaterial({ color: 0x454038, roughness: 0.68, metalness: 0.48 });
+    const concreteMat = new THREE.MeshStandardMaterial({ color: 0x3f3b32, roughness: 0.94, metalness: 0.08 });
+    const yellowMat = new THREE.MeshStandardMaterial({ color: 0xc9961c, emissive: 0x261900, roughness: 0.54, metalness: 0.4 });
+    const rustMat = new THREE.MeshStandardMaterial({ color: 0x7a3e20, roughness: 0.86, metalness: 0.34 });
+    const toolRedMat = new THREE.MeshStandardMaterial({ color: 0x99261d, roughness: 0.58, metalness: 0.36 });
+    const armorOliveMat = new THREE.MeshStandardMaterial({ color: 0x6c6e58, roughness: 0.5, metalness: 0.58 });
+    const armorSteelMat = new THREE.MeshStandardMaterial({ color: 0x56544e, roughness: 0.46, metalness: 0.68 });
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x191817, roughness: 0.92, metalness: 0.05 });
+    const gasGreenMat = new THREE.MeshStandardMaterial({ color: 0x3b5235, roughness: 0.62, metalness: 0.44 });
     const haloTex = createWarmHaloTexture();
+    const barrelTex = createBarrelTexture();
+    const barrelMat = new THREE.MeshStandardMaterial({ map: barrelTex, roughness: 0.84 });
 
-    // 1. 地板：油漬龜裂水泥＋生鏽鋼板機庫地面
-    const floorTex = createVaultFloorTexture();
-
+    // -------------------------------------------------------------------------
+    // 1. 廢土車庫整體水泥地坪＋凹陷鐵網檢修溝＋地板黑電纜線路（完全無地毯！）
+    // -------------------------------------------------------------------------
+    const floorTex = createGarageFloorMasterTexture();
     floorMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(38, 26),
-      new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.84, metalness: 0.22 })
+      new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.88, metalness: 0.14 })
     );
     floorMesh.rotation.x = -Math.PI / 2;
     floorMesh.position.set(0, 0, 0.2);
     scene.add(floorMesh);
 
-    // 中央廢土機庫防滑鋼板檢修地墊
-    const rugTex = createGrandRugTexture();
-    const rug = new THREE.Mesh(
-      new THREE.PlaneGeometry(12.2, 6.4),
-      new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.88, metalness: 0.22 })
+    // 凹陷生鏽鐵網檢修地溝（橫向貫穿機庫中北段，完全走得出工業車間味）
+    const grateTex = createFloorGrateTexture();
+    grateTex.wrapS = THREE.RepeatWrapping;
+    grateTex.repeat.set(3, 1);
+    const floorGrate = new THREE.Mesh(
+      new THREE.PlaneGeometry(14.5, 1.45),
+      new THREE.MeshStandardMaterial({ map: grateTex, roughness: 0.72, metalness: 0.55 })
     );
-    rug.rotation.x = -Math.PI / 2;
-    rug.position.set(0, 0.015, -0.4);
-    scene.add(rug);
+    floorGrate.rotation.x = -Math.PI / 2;
+    floorGrate.position.set(-1.5, 0.015, -5.6);
+    scene.add(floorGrate);
 
-    // 斑駁工業警戒導引地坪（通往 Vault 111 任務出口）
-    const runner = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.8, 5.2),
-      new THREE.MeshStandardMaterial({ color: 0x3b352c, roughness: 0.9 })
-    );
-    runner.rotation.x = -Math.PI / 2;
-    runner.position.set(9.2, 0.014, -6.2);
-    scene.add(runner);
-    [-1.32, 1.32].forEach(rx => {
-      const strip = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.14, 5.2),
-        new THREE.MeshStandardMaterial({ color: 0xc28e1e, roughness: 0.8 })
-      );
-      strip.rotation.x = -Math.PI / 2;
-      strip.position.set(9.2 + rx, 0.017, -6.2);
-      scene.add(strip);
-    });
+    // 地板粗黑高壓電纜（從西牆核融合發電機一路拉線到動力裝甲站與製圖島！）
+    function addFloorCable(points) {
+      for (let i = 0; i < points.length - 1; i++) {
+        const [x1, z1] = points[i];
+        const [x2, z2] = points[i + 1];
+        const len = Math.hypot(x2 - x1, z2 - z1);
+        const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, len, 6), tireMat);
+        seg.rotation.z = Math.PI / 2;
+        seg.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
+        seg.position.set((x1 + x2) / 2, 0.045, (z1 + z2) / 2);
+        scene.add(seg);
+      }
+    }
+    addFloorCable([[-14.5, -5.2], [-8.8, -5.2], [-6.2, -8.2], [-3.8, -9.6]]);
+    addFloorCable([[-14.5, -3.4], [-10.5, -3.4], [-5.2, 2.2], [-2.5, 4.4]]);
+    addFloorCable([[14.6, -2.2], [9.5, -2.2], [6.2, -5.6], [1.6, -9.2]]);
 
-    // 2. 四周紅火箭車庫風格斑駁橄欖棕水泥牆＋瓦楞鐵護牆
-    const wallTex = createRichWallTexture();
+    // -------------------------------------------------------------------------
+    // 2. 四周水泥瓦楞鐵廠房牆壁＋高空無柱工字鋼桁架橫樑＋懸掛暖琥珀工業吊燈
+    // -------------------------------------------------------------------------
+    const wallTex = createGarageWallTexture();
     const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.92 });
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(38.4, 6.2, 0.5), wallMat);
-    backWall.position.set(0, 3.1, -12.4);
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(38.4, 6.4, 0.5), wallMat);
+    backWall.position.set(0, 3.2, -12.4);
     scene.add(backWall);
 
-    const sideWallTex = createRichWallTexture();
+    const sideWallTex = createGarageWallTexture();
     sideWallTex.repeat.set(4, 1);
     const sideWallMat = new THREE.MeshStandardMaterial({ map: sideWallTex, roughness: 0.92 });
-    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6.2, 26.4), sideWallMat);
-    leftWall.position.set(-18.8, 3.1, 0.4);
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6.4, 26.4), sideWallMat);
+    leftWall.position.set(-18.8, 3.2, 0.4);
     scene.add(leftWall);
-
-    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6.2, 26.4), sideWallMat);
-    rightWall.position.set(18.8, 3.1, 0.4);
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6.4, 26.4), sideWallMat);
+    rightWall.position.set(18.8, 3.2, 0.4);
     scene.add(rightWall);
 
-    // 外露橫向生鏽工業蒸汽管線沿北牆與東牆貫穿
-    const northPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 36.8, 8), rustMat);
-    northPipe.rotation.z = Math.PI / 2;
-    northPipe.position.set(0, 5.45, -12.02);
-    scene.add(northPipe);
-    const northPipe2 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 36.8, 8), ironDarkMat);
-    northPipe2.rotation.z = Math.PI / 2;
-    northPipe2.position.set(0, 5.12, -12.06);
-    scene.add(northPipe2);
+    // 北牆上方貫穿生鏽排氣管＋排氣通風口
+    [5.65, 5.25].forEach((py, idx) => {
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(idx === 0 ? 0.16 : 0.09, idx === 0 ? 0.16 : 0.09, 36.8, 8), idx === 0 ? rustMat : steelDark);
+      pipe.rotation.z = Math.PI / 2;
+      pipe.position.set(0, py, -11.98);
+      scene.add(pipe);
+    });
 
-    // 🪟 工業防爆鐵柵窗（無積雪，透出廢土夕陽橘黃微光）
-    const archWinTex = createArchWindowTexture();
-    const archWinMat = new THREE.MeshBasicMaterial({ map: archWinTex });
+    // 高空無柱鋼骨橫樑（僅在視覺邊緣上方 y=6.1，地面完全無立柱遮擋！）＋三盞高懸工業吊燈
+    [-6.2, 3.6].forEach(tz => {
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(37.4, 0.28, 0.34), steelDark);
+      beam.position.set(0, 6.18, tz);
+      scene.add(beam);
+    });
+    [[-7.8, -6.2], [5.8, -6.2], [-2.0, 3.6], [8.2, 3.6]].forEach(([lx, lz]) => {
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.0, 6), steelDark);
+      rod.position.set(lx, 5.65, lz);
+      scene.add(rod);
+      const shade = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.28, 10), steelMid);
+      shade.position.set(lx, 5.1, lz);
+      scene.add(shade);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffd982 }));
+      bulb.position.set(lx, 4.94, lz);
+      scene.add(bulb);
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: haloTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      halo.scale.set(2.1, 2.1, 1);
+      halo.position.set(lx, 4.92, lz);
+      scene.add(halo);
+      const pl = new THREE.PointLight(0xffb85c, 1.35, 16);
+      pl.position.set(lx, 4.7, lz);
+      scene.add(pl);
+      workLights.push(pl);
+    });
 
-    function addArchWindow(wx, wy, wz, rotY) {
-      const wg = new THREE.Group();
-      wg.position.set(wx, wy, wz);
-      wg.rotation.y = rotY;
-      scene.add(wg);
+    // -------------------------------------------------------------------------
+    // 3. 北西牆：巨型半開捲門車庫裝卸口（廢土夕陽與兒童新樂園摩天輪剪影＋黃黑防撞柱！）
+    // -------------------------------------------------------------------------
+    const dockGroup = new THREE.Group();
+    dockGroup.position.set(-11.4, 0, -11.95);
+    scene.add(dockGroup);
 
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(2.38, 2.86, 0.24), ironDarkMat);
-      wg.add(frame);
-      const glass = new THREE.Mesh(new THREE.PlaneGeometry(2.08, 2.58), archWinMat);
-      glass.position.z = 0.135;
-      wg.add(glass);
+    const shutterTex = createRollerShutterTexture();
+    const shutterMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(6.8, 4.7),
+      new THREE.MeshBasicMaterial({ map: shutterTex })
+    );
+    shutterMesh.position.set(0, 2.38, 0.05);
+    dockGroup.add(shutterMesh);
 
-      // 生鏽鋼鐵窗台與遮雨棚
-      const sill = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.18, 0.42), rustMat);
-      sill.position.set(0, -1.48, 0.14);
-      wg.add(sill);
-      const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.64, 0.22, 0.34), ironDarkMat);
-      lintel.position.set(0, 1.48, 0.08);
-      wg.add(lintel);
-      [-1.08, 1.08].forEach(cx => {
-        const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.36, 0.28), rustMat);
-        bracket.position.set(cx, -1.68, 0.08);
-        wg.add(bracket);
-      });
+    // 捲門左右厚重鋼製滑軌與上方捲門箱
+    [-3.55, 3.55].forEach(rx => {
+      const track = new THREE.Mesh(new THREE.BoxGeometry(0.36, 5.1, 0.42), steelDark);
+      track.position.set(rx, 2.55, 0.14);
+      dockGroup.add(track);
+      // 地面黃黑防撞鋼柱 (Safety Bollards)
+      const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 1.05, 8), yellowMat);
+      bollard.position.set(rx * 1.05, 0.52, 0.72);
+      dockGroup.add(bollard);
+      const bBand = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.195, 0.22, 8), steelDark);
+      bBand.position.set(rx * 1.05, 0.74, 0.72);
+      dockGroup.add(bBand);
+    });
+    const shutterHood = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.72, 0.76), rustMat);
+    shutterHood.position.set(0, 5.02, 0.24);
+    dockGroup.add(shutterHood);
 
-      // 暖黃夕陽塵霧斜光
-      const sunsetLight = new THREE.PointLight(0xe5a24a, 0.65, 7.5);
-      sunsetLight.position.set(0, 0.15, 0.85);
-      wg.add(sunsetLight);
-    }
+    // 夕陽斜射進車庫地板的暖橘光
+    const dockSun = new THREE.PointLight(0xe5963e, 1.8, 12);
+    dockSun.position.set(0, 1.6, 2.2);
+    dockGroup.add(dockSun);
 
-    addArchWindow(-13.4, 3.4, -12.06, 0);
-    addArchWindow(14.8, 3.4, -12.06, 0);
-    addArchWindow(18.46, 3.4, -6.8, -Math.PI / 2);
-    addArchWindow(18.46, 3.4, 5.6, -Math.PI / 2);
-
-    // 3. 🛡️ 北牆正中央主視覺：Fallout 4 紅火箭車庫「T-60 動力裝甲整備工作站」！
-    //    （黃色液壓吊架＋T-60 動力裝甲本體＋Pip-Boy 綠色掃描右腿＋左側黃色指針儀表櫃＋右側洞洞板＆紅工具箱＋垂掛鐵鍊！）
+    // -------------------------------------------------------------------------
+    // 4. 北中央主視覺：Fallout 4 紅火箭車庫「T-60 動力裝甲整備工作站」
+    //    （黃色液壓吊架＋T-60 裝甲＋右腿 Pip-Boy 綠掃描＋黃色 6 指針櫃＋洞洞板＋紅工具箱！）
+    // -------------------------------------------------------------------------
     const paGroup = new THREE.Group();
-    paGroup.position.set(0, 0, -11.25);
+    paGroup.position.set(-1.2, 0, -10.8);
     scene.add(paGroup);
 
-    const bayBase = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.24, 2.35), stoneBaseMat);
-    bayBase.position.set(0, 0.12, 0.2);
+    const bayBase = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.22, 2.55), concreteMat);
+    bayBase.position.set(0, 0.11, 0.2);
     bayBase.userData = { clickType: "interactable", targetId: "power-armor-bay" };
     clickableMeshes.push(bayBase);
     paGroup.add(bayBase);
 
-    // 地面兩條黑黃斑駁鋼鐵固定軌道（比照紅火箭車庫截圖底部黃色軌道！）
+    // 地面雙條黑黃斑駁鋼鐵固定軌道
     [-1.25, 1.25].forEach(rx => {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 2.1), brassMat);
-      rail.position.set(rx, 0.3, 0.22);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 2.2), yellowMat);
+      rail.position.set(rx, 0.29, 0.24);
       paGroup.add(rail);
-      for (let rz = -0.65; rz <= 1.0; rz += 0.42) {
-        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.17, 0.14), ironDarkMat);
-        stripe.position.set(rx, 0.3, rz);
+      for (let rz = -0.65; rz <= 1.05; rz += 0.42) {
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.17, 0.14), steelDark);
+        stripe.position.set(rx, 0.29, rz);
         paGroup.add(stripe);
       }
     });
 
-    // 經典 Fallout 4 黃色液壓動力裝甲吊架 (Power Armor Gantry)
+    // 經典黃色液壓動力裝甲吊架 (Power Armor Gantry)
     [-1.22, 1.22].forEach(gx => {
-      const col = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.65, 0.28), brassMat);
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.7, 0.28), yellowMat);
       col.position.set(gx, 2.15, -0.22);
       col.userData = { clickType: "interactable", targetId: "power-armor-bay" };
       clickableMeshes.push(col);
       paGroup.add(col);
-      // 液壓斜臂撐桿
-      const boom = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.25, 0.22), brassMat);
-      boom.position.set(gx * 0.85, 3.72, 0.16);
+      const boom = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.28, 0.22), yellowMat);
+      boom.position.set(gx * 0.85, 3.75, 0.16);
       boom.rotation.x = 0.65;
       paGroup.add(boom);
-      const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.3, 8), ironDarkMat);
+      const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.32, 8), steelDark);
       piston.position.set(gx * 0.9, 3.1, 0.08);
       piston.rotation.x = 0.42;
       paGroup.add(piston);
     });
-    const gantryCross = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.26, 0.34), brassMat);
-    gantryCross.position.set(0, 4.18, 0.42);
+    const gantryCross = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.26, 0.34), yellowMat);
+    gantryCross.position.set(0, 4.2, 0.42);
     paGroup.add(gantryCross);
-    const gantryBackBar = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.22, 0.22), rustMat);
+    const gantryBackBar = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.22, 0.22), rustMat);
     gantryBackBar.position.set(0, 3.85, -0.22);
     paGroup.add(gantryBackBar);
 
-    // 兩條從頂部垂掛的生鏽鐵鍊（比照紅火箭車庫懸吊鐵鍊）
-    [-1.78, 1.85].forEach(cx => {
-      for (let cy = 2.6; cy <= 4.7; cy += 0.26) {
-        const link = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.018, 5, 8), ironDarkMat);
-        link.position.set(cx, cy, 0.55);
+    // 懸掛生鏽鐵鍊
+    [-1.8, 1.88].forEach(cx => {
+      for (let cy = 2.6; cy <= 4.75; cy += 0.26) {
+        const link = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.018, 5, 8), steelDark);
+        link.position.set(cx, cy, 0.56);
         link.rotation.y = (Math.round(cy * 10) % 2 === 0) ? 0 : Math.PI / 2;
         paGroup.add(link);
       }
     });
 
-    // 站立於吊架中央的 3D T-60 動力裝甲本體！
+    // 站立 3D T-60 動力裝甲本體
     const paSuit = new THREE.Group();
-    paSuit.position.set(0, 0.34, 0.15);
+    paSuit.position.set(0, 0.34, 0.16);
     paGroup.add(paSuit);
 
-    // 雙腿（右腿外覆 Pip-Boy 螢光綠維修掃描特效，直接致敬參考截圖！）
-    const holoGreenMat = new THREE.MeshBasicMaterial({ color: 0x3dff85, transparent: true, opacity: 0.48, wireframe: false });
+    const holoGreenMat = new THREE.MeshBasicMaterial({ color: 0x3dff85, transparent: true, opacity: 0.46 });
     const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.25, 0.42), armorSteelMat);
     leftLeg.position.set(-0.34, 0.72, 0);
     paSuit.add(leftLeg);
-    const leftBoot = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.58), ironDarkMat);
+    const leftBoot = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.58), steelDark);
     leftBoot.position.set(-0.34, 0.14, 0.08);
     paSuit.add(leftBoot);
 
     const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.25, 0.42), armorOliveMat);
     rightLeg.position.set(0.34, 0.72, 0);
     paSuit.add(rightLeg);
-    const rightBoot = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.58), ironDarkMat);
+    const rightBoot = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.58), steelDark);
     rightBoot.position.set(0.34, 0.14, 0.08);
     paSuit.add(rightBoot);
-    // Pip-Boy 綠色檢修掃描覆蓋層
-    const holoLegOverlay = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.38, 0.54), holoGreenMat);
+    const holoLegOverlay = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.38, 0.56), holoGreenMat);
     holoLegOverlay.position.set(0.34, 0.72, 0.02);
     paSuit.add(holoLegOverlay);
 
-    // 骨盆與重裝胸甲
-    const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.34, 0.52), ironDarkMat);
+    const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.34, 0.52), steelDark);
     pelvis.position.set(0, 1.46, 0);
     paSuit.add(pelvis);
     const chestMain = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.96, 0.74), armorOliveMat);
@@ -1001,7 +888,6 @@
     backFusionPack.position.set(0, 2.16, -0.42);
     paSuit.add(backFusionPack);
 
-    // 巨型弧形肩甲與雙臂
     [-0.78, 0.78].forEach(sx => {
       const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 8), armorOliveMat);
       pauldron.scale.set(1.05, 0.85, 1.12);
@@ -1012,7 +898,6 @@
       paSuit.add(arm);
     });
 
-    // T-60 頭盔＋護目鏡細縫＋圓形呼吸濾嘴
     const helmet = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.58, 0.6), armorSteelMat);
     helmet.position.set(0, 2.86, 0.06);
     helmet.userData = { clickType: "interactable", targetId: "power-armor-bay" };
@@ -1021,784 +906,477 @@
     const visor = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.11, 0.08), new THREE.MeshBasicMaterial({ color: 0xffe08a }));
     visor.position.set(0, 2.92, 0.36);
     paSuit.add(visor);
-    const breather = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.18, 8), ironDarkMat);
+    const breather = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.18, 8), steelDark);
     breather.rotation.x = Math.PI / 2;
     breather.position.set(0, 2.74, 0.38);
     paSuit.add(breather);
 
-    // 左側：Fallout 4 黃色類比指針檢修儀表櫃（比照截圖左側黃色儀表台！）
+    // 左側：黃色 6 類比指針診斷櫃
     const gaugeTex = createGaugeConsoleTexture();
-    const gaugeConsole = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.25, 0.82), brassMat);
-    gaugeConsole.position.set(-2.22, 0.86, 0.15);
+    const gaugeConsole = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.25, 0.82), yellowMat);
+    gaugeConsole.position.set(-2.32, 0.84, 0.18);
     gaugeConsole.userData = { clickType: "interactable", targetId: "power-armor-bay" };
     clickableMeshes.push(gaugeConsole);
     paGroup.add(gaugeConsole);
     const gaugeTopPanel = new THREE.Mesh(
       new THREE.BoxGeometry(1.06, 0.82, 0.24),
-      [brassMat, brassMat, brassMat, brassMat, new THREE.MeshStandardMaterial({ map: gaugeTex, roughness: 0.65 }), brassMat]
+      [yellowMat, yellowMat, yellowMat, yellowMat, new THREE.MeshStandardMaterial({ map: gaugeTex, roughness: 0.65 }), yellowMat]
     );
-    gaugeTopPanel.position.set(-2.22, 1.82, -0.05);
+    gaugeTopPanel.position.set(-2.32, 1.8, -0.02);
     gaugeTopPanel.rotation.x = -0.18;
     paGroup.add(gaugeTopPanel);
 
-    // 右側：紅火箭車庫木質工具洞洞板＋經典紅色多層機械工具車！
+    // 右側：工具洞洞板＋紅鐵機械工具箱工作桌
     const pegTex = createPegboardTexture();
     const pegBoard = new THREE.Mesh(
-      new THREE.BoxGeometry(1.48, 1.45, 0.12),
+      new THREE.BoxGeometry(1.56, 1.48, 0.12),
       new THREE.MeshStandardMaterial({ map: pegTex, roughness: 0.9 })
     );
-    pegBoard.position.set(2.26, 2.68, -0.52);
+    pegBoard.position.set(2.38, 2.7, -0.92);
     paGroup.add(pegBoard);
 
-    const sideBench = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.96, 0.85), oakTop);
-    sideBench.position.set(2.26, 0.72, 0.12);
+    const sideBench = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.96, 0.85), steelMid);
+    sideBench.position.set(2.38, 0.7, 0.12);
     paGroup.add(sideBench);
-    const redToolChest = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.66, 0.56), toolRedMat);
-    redToolChest.position.set(2.26, 1.52, 0.08);
+    const redToolChest = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.66, 0.56), toolRedMat);
+    redToolChest.position.set(2.38, 1.5, 0.08);
     paGroup.add(redToolChest);
     [-0.14, 0.02, 0.18].forEach(dy => {
-      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.04, 0.06), ironDarkMat);
-      handle.position.set(2.26, 1.52 + dy, 0.37);
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.04, 0.06), steelDark);
+      handle.position.set(2.38, 1.5 + dy, 0.37);
       paGroup.add(handle);
     });
 
-    // 吊架頂部暖琥珀工業泛光燈＋微弱綠色 Pip-Boy 掃描浮動微粒
-    const paLampShade = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.26, 10), ironDarkMat);
-    paLampShade.position.set(0, 4.46, 0.55);
+    // 吊架照明與 Pip-Boy 綠色全息掃描微粒
+    const paLampShade = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.26, 10), steelDark);
+    paLampShade.position.set(0, 4.5, 0.58);
     paGroup.add(paLampShade);
     const paLampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffd67a }));
-    paLampBulb.position.set(0, 4.3, 0.55);
+    paLampBulb.position.set(0, 4.34, 0.58);
     paGroup.add(paLampBulb);
 
-    const holoColors = [0x3dff85, 0x22c55e, 0x86efac, 0xe5b22c];
+    const holoCols = [0x3dff85, 0x22c55e, 0x86efac, 0xe5b22c];
     for (let i = 0; i < 12; i++) {
       const p = new THREE.Mesh(
-        new THREE.BoxGeometry(0.12, 0.12, 0.12),
-        new THREE.MeshBasicMaterial({ color: holoColors[i % holoColors.length] })
+        new THREE.BoxGeometry(0.11, 0.11, 0.11),
+        new THREE.MeshBasicMaterial({ color: holoCols[i % holoCols.length] })
       );
-      p.position.set(0.34 + (Math.random() - 0.5) * 0.95, 0.55 + Math.random() * 1.15, -11.0 + (Math.random() - 0.5) * 0.45);
-      p.userData = { baseX: p.position.x, phase: Math.random() * Math.PI * 2, speed: 0.9 + Math.random() * 0.9 };
+      p.position.set(-0.86 + (Math.random() - 0.5) * 0.85, 0.5 + Math.random() * 1.2, -10.55 + (Math.random() - 0.5) * 0.45);
+      p.userData = { baseX: p.position.x, phase: Math.random() * Math.PI * 2, speed: 0.85 + Math.random() * 0.85 };
       scene.add(p);
-      fireParticles.push(p);
+      holoParticles.push(p);
     }
-    fireLight = new THREE.PointLight(0xffb85c, 2.8, 19);
-    fireLight.position.set(0, 3.85, -9.8);
-    scene.add(fireLight);
-    const paScanLight = new THREE.PointLight(0x3dff85, 1.35, 8.5);
-    paScanLight.position.set(0.45, 1.35, -10.35);
+    paSpotlight = new THREE.PointLight(0xffb85c, 2.7, 19);
+    paSpotlight.position.set(-1.2, 3.9, -9.2);
+    scene.add(paSpotlight);
+    const paScanLight = new THREE.PointLight(0x3dff85, 1.4, 8.5);
+    paScanLight.position.set(-0.75, 1.35, -9.85);
     scene.add(paScanLight);
 
-    const paSign = createSignSprite("🛡️ T-60 動力裝甲整備站", "#1c1812", "#c9961c", "#ffd670");
-    paSign.position.set(0, 5.15, -10.65);
+    const paSign = createSignSprite("🛡️ T-60 動力裝甲整備工作站", "#1c1812", "#c9961c", "#ffd670");
+    paSign.position.set(-1.2, 5.2, -10.1);
     paSign.userData = { clickType: "interactable", targetId: "power-armor-bay" };
     clickableMeshes.push(paSign);
     scene.add(paSign);
 
-    // 北牆右側褪色工業懷舊宣傳海報板（取代原藍天山巒畫框）
-    const groupPhotoTex = makePixelCanvasTexture(256, 144, (ctx, w, h) => {
-      ctx.fillStyle = "#2b251c";
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#3f382d";
-      ctx.fillRect(8, 8, w - 16, h - 16);
-      // 褪色復古紅黃工業宣傳條紋
-      ctx.fillStyle = "#7a2c20";
-      ctx.fillRect(14, 14, w - 28, 34);
-      ctx.fillStyle = "#c9961c";
-      ctx.fillRect(14, 52, w - 28, 6);
-      // 刮痕斑駁感
-      ctx.fillStyle = "rgba(24, 20, 15, 0.35)";
-      ctx.fillRect(28, 14, 18, 116);
-      ctx.fillRect(198, 64, 24, 62);
-      ctx.fillStyle = "#f2dfb3";
-      ctx.font = 'bold 16px monospace';
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("VAULT-TEC GARAGE // 111", w / 2, 31);
-      ctx.fillStyle = "#52ff96";
-      ctx.font = 'bold 15px "Microsoft JhengHei", sans-serif';
-      ctx.fillText("新北投 × 兒童新樂園小隊", w / 2, 82);
-      ctx.fillStyle = "#e0b34c";
-      ctx.font = 'bold 12px "Microsoft JhengHei", sans-serif';
-      ctx.fillText("晏廷 · 下巴 · 德豪  憑手環全區暢玩", w / 2, 112);
+    // -------------------------------------------------------------------------
+    // 5. 北東牆：傾斜水泥掩體＋巨型圓形液壓 VAULT 111 防爆齒輪大門（完全移除鳥居造型！）
+    // -------------------------------------------------------------------------
+    const vaultGroup = new THREE.Group();
+    vaultGroup.position.set(10.6, 0, -11.55);
+    scene.add(vaultGroup);
+
+    // 梯形厚重防爆水泥掩體外殼
+    const bulkheadMain = new THREE.Mesh(new THREE.BoxGeometry(6.2, 4.9, 1.2), concreteMat);
+    bulkheadMain.position.set(0, 2.45, -0.35);
+    vaultGroup.add(bulkheadMain);
+    [-3.15, 3.15].forEach(bx => {
+      const buttress = new THREE.Mesh(new THREE.BoxGeometry(0.85, 4.6, 1.65), steelDark);
+      buttress.position.set(bx, 2.3, -0.15);
+      vaultGroup.add(buttress);
     });
-    const outerGalleryFrame = new THREE.Mesh(new THREE.BoxGeometry(3.86, 2.38, 0.14), ironDarkMat);
-    outerGalleryFrame.position.set(4.6, 3.6, -12.11);
-    scene.add(outerGalleryFrame);
-    const frameBox = new THREE.Mesh(new THREE.BoxGeometry(3.62, 2.16, 0.18), rustMat);
-    frameBox.position.set(4.6, 3.6, -12.06);
-    scene.add(frameBox);
-    const photoPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.32, 1.86),
-      new THREE.MeshBasicMaterial({ map: groupPhotoTex })
+    const lintelWarn = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.34, 1.35), yellowMat);
+    lintelWarn.position.set(0, 4.78, -0.2);
+    vaultGroup.add(lintelWarn);
+
+    // 圓形齒輪鋼門本體
+    const vaultDoorTex = createVaultBlastDoorTexture();
+    const vaultDoorDisc = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.05, 2.05, 0.36, 24),
+      [steelDark, new THREE.MeshBasicMaterial({ map: vaultDoorTex }), steelDark]
     );
-    photoPlane.position.set(4.6, 3.6, -11.96);
-    scene.add(photoPlane);
+    vaultDoorDisc.rotation.x = Math.PI / 2;
+    vaultDoorDisc.rotation.y = Math.PI / 2;
+    vaultDoorDisc.position.set(0, 2.25, 0.36);
+    vaultDoorDisc.userData = { clickType: "interactable", targetId: "portal-osaka" };
+    clickableMeshes.push(vaultDoorDisc);
+    vaultGroup.add(vaultDoorDisc);
 
-    const picLampBar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.45, 8), ironDarkMat);
-    picLampBar.rotation.z = Math.PI / 2;
-    picLampBar.position.set(4.6, 4.92, -11.65);
-    scene.add(picLampBar);
-    const picLampArm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.48), rustMat);
-    picLampArm.position.set(4.6, 4.92, -11.92);
-    scene.add(picLampArm);
-    const picLight = new THREE.PointLight(0xffbd59, 0.95, 6.5);
-    picLight.position.set(4.6, 4.65, -11.2);
-    scene.add(picLight);
+    // 右側粗大工業液壓開門推臂
+    const hydroArm = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.42, 0.48), yellowMat);
+    hydroArm.position.set(2.35, 2.25, 0.56);
+    vaultGroup.add(hydroArm);
+    const hydroPiston = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.2, 10), steelMid);
+    hydroPiston.rotation.z = Math.PI / 2;
+    hydroPiston.position.set(1.55, 2.25, 0.56);
+    vaultGroup.add(hydroPiston);
 
-    // 4. 🧰 紅黑生鏽工業機械工具櫃（位於動力裝甲站左側）
-    const shelfTex = createBookshelfTexture();
-    const shelfMat = new THREE.MeshStandardMaterial({ map: shelfTex, roughness: 0.78, metalness: 0.32 });
-    const toolCabinet = new THREE.Mesh(new THREE.BoxGeometry(1.55, 3.15, 0.78), shelfMat);
-    toolCabinet.position.set(-3.45, 1.58, -11.78);
-    scene.add(toolCabinet);
+    // 頂部閃爍橘紅防爆警示燈
+    const vBeacon = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.32, 10), new THREE.MeshBasicMaterial({ color: 0xff6b2b }));
+    vBeacon.position.set(0, 5.12, 0.12);
+    vaultGroup.add(vBeacon);
+    beaconMeshes.push(vBeacon);
 
-    // 5. 🖥️ Banana 設計之 OVERSEER 復古 CRT 任務終端機控制台（生鏽鋼架＋瓦楞鐵遮罩＋工業工作燈）
-    const boardGroup = new THREE.Group();
-    boardGroup.position.set(-6.4, 0, -11.92);
-    scene.add(boardGroup);
-
-    // 雙生鏽工字鋼立柱＋水泥基座
-    [-1.82, 1.82].forEach(px => {
-      const bFoot = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.28, 0.42), stoneBaseMat);
-      bFoot.position.set(px, 0.14, 0);
-      boardGroup.add(bFoot);
-      const bPost = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.65, 0.22), ironDarkMat);
-      bPost.position.set(px, 1.9, 0);
-      boardGroup.add(bPost);
-    });
-
-    // 重型生鏽機殼外框＋警示黃護角
-    const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(3.86, 2.38, 0.36), oakDark);
-    boardFrame.position.set(0, 2.32, 0.04);
-    boardFrame.userData = { clickType: "interactable", targetId: "board-guild" };
-    clickableMeshes.push(boardFrame);
-    boardGroup.add(boardFrame);
-
-    [[-1.82, 3.42], [1.82, 3.42], [-1.82, 1.22], [1.82, 1.22]].forEach(([bx, by]) => {
-      const corner = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.4), brassMat);
-      corner.position.set(bx, by, 0.06);
-      boardGroup.add(corner);
-    });
-
-    // 載入 Banana 生成的復古廢土三螢幕 CRT 終端機貼圖 (textures/overseer_terminal.jpg)
-    const fallbackBoardTex = createQuestBoardTexture();
-    const overseerScreenMat = new THREE.MeshStandardMaterial({
-      map: fallbackBoardTex,
-      roughness: 0.45,
-      metalness: 0.18
-    });
-    texLoader.load("textures/overseer_terminal.jpg", loadedTex => {
-      loadedTex.colorSpace = THREE.SRGBColorSpace;
-      overseerScreenMat.map = loadedTex;
-      overseerScreenMat.needsUpdate = true;
-    });
-
-    const overseerScreen = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.52, 1.98),
-      overseerScreenMat
-    );
-    overseerScreen.position.set(0, 2.32, 0.24);
-    overseerScreen.userData = { clickType: "interactable", targetId: "board-guild" };
-    clickableMeshes.push(overseerScreen);
-    boardGroup.add(overseerScreen);
-
-    // 頂部生鏽瓦楞鋼遮罩與工業工作燈
-    const awning = new THREE.Mesh(new THREE.BoxGeometry(4.18, 0.14, 0.92), rustMat);
-    awning.position.set(0, 3.68, 0.24);
-    awning.rotation.x = 0.24;
-    boardGroup.add(awning);
-    const awningRidge = new THREE.Mesh(new THREE.BoxGeometry(4.24, 0.14, 0.24), ironDarkMat);
-    awningRidge.position.set(0, 3.8, -0.14);
-    boardGroup.add(awningRidge);
-
-    const bLampCap = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.16, 8), ironDarkMat);
-    bLampCap.position.set(0, 3.52, 0.52);
-    boardGroup.add(bLampCap);
-    const bLampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffe08a }));
-    bLampBulb.position.set(0, 3.42, 0.52);
-    boardGroup.add(bLampBulb);
-    const bLampHalo = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: haloTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
-    }));
-    bLampHalo.scale.set(1.25, 1.25, 1);
-    bLampHalo.position.set(0, 3.42, 0.54);
-    boardGroup.add(bLampHalo);
-    const boardLight = new THREE.PointLight(0x8fffb5, 1.0, 6.8);
-    boardLight.position.set(0, 2.55, 0.85);
-    boardGroup.add(boardLight);
-
-    // 終端機下方金屬鍵盤操作平台
-    const boardLedge = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.16, 0.52), ironDarkMat);
-    boardLedge.position.set(0, 1.08, 0.28);
-    boardGroup.add(boardLedge);
-
-    const boardSign = createSignSprite("🖥️ OVERSEER 任務終端機", "#122117", "#c9961c", "#52ff96");
-    boardSign.position.set(-6.4, 4.48, -11.45);
-    boardSign.userData = { clickType: "interactable", targetId: "board-guild" };
-    clickableMeshes.push(boardSign);
-    scene.add(boardSign);
-
-    // （原寶箱區域已依需求完全移除，西北角改為開闊機庫走道＋生鏽零件油桶堆）
-    const nwBarrelTex = createBarrelTexture();
-    const nwBarrelMat = new THREE.MeshStandardMaterial({ map: nwBarrelTex, roughness: 0.84 });
-    [[-10.6, -10.8, 0.59], [-9.4, -11.0, 0.59]].forEach(([bx, bz, by]) => {
-      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.44, 1.15, 12), nwBarrelMat);
-      b.position.set(bx, by, bz);
-      scene.add(b);
-    });
-
-    // 7. ⚙️ 巨型鋼鐵 VAULT 齒輪大門（北牆右側：新北投 × 兒童新樂園任務出口）
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xf5ca3c, emissive: 0x5c4000, roughness: 0.35 });
-
-    const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(0.45, 4.1, 0.52), toriiRed);
-    leftPillar.position.set(7.5, 2.05, -11.2);
-    scene.add(leftPillar);
-    const rightPillar = new THREE.Mesh(new THREE.BoxGeometry(0.45, 4.1, 0.52), toriiRed);
-    rightPillar.position.set(10.9, 2.05, -11.2);
-    scene.add(rightPillar);
-
-    const kasagiTop = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.34, 0.6), toriiDark);
-    kasagiTop.position.set(9.2, 4.22, -11.2);
-    scene.add(kasagiTop);
-    const kasagiRed = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.24, 0.48), toriiRed);
-    kasagiRed.position.set(9.2, 3.92, -11.2);
-    scene.add(kasagiRed);
-    const nukiBeam = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.16, 0.3), toriiDark);
-    nukiBeam.position.set(9.2, 3.68, -11.2);
-    scene.add(nukiBeam);
-    const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.48, 0.2), goldMat);
-    plaque.position.set(9.2, 3.95, -11.05);
-    scene.add(plaque);
-
-    // 巨型鋼鐵齒輪大門主視覺
-    const osakaArtTex = createOsakaPortalArtTexture();
-    osakaCurtain = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.45, 3.45),
-      new THREE.MeshBasicMaterial({ map: osakaArtTex, transparent: true, opacity: 0.98, side: THREE.DoubleSide })
-    );
-    osakaCurtain.position.set(9.2, 1.82, -11.32);
-    osakaCurtain.userData = { clickType: "interactable", targetId: "portal-osaka" };
-    clickableMeshes.push(osakaCurtain);
-    scene.add(osakaCurtain);
-
-    osakaRing = new THREE.Mesh(
-      new THREE.RingGeometry(1.15, 1.68, 28),
+    vaultRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.2, 1.72, 28),
       new THREE.MeshBasicMaterial({ color: 0x3dff85, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
     );
-    osakaRing.rotation.x = -Math.PI / 2;
-    osakaRing.position.set(9.2, 0.03, -9.6);
-    osakaRing.userData = { clickType: "interactable", targetId: "portal-osaka" };
-    clickableMeshes.push(osakaRing);
-    scene.add(osakaRing);
+    vaultRing.rotation.x = -Math.PI / 2;
+    vaultRing.position.set(10.6, 0.03, -9.4);
+    vaultRing.userData = { clickType: "interactable", targetId: "portal-osaka" };
+    clickableMeshes.push(vaultRing);
+    scene.add(vaultRing);
 
-    const osakaLight = new THREE.PointLight(0x3dff85, 2.8, 14);
-    osakaLight.position.set(9.2, 2.4, -9.5);
-    scene.add(osakaLight);
+    const vaultLight = new THREE.PointLight(0x3dff85, 2.4, 13);
+    vaultLight.position.set(10.6, 2.5, -9.5);
+    scene.add(vaultLight);
 
-    const osakaSign = createSignSprite("⚙️ 任務出口：新北投×兒樂", "#241d15", "#c9961c", "#ffd670");
-    osakaSign.position.set(9.2, 5.1, -10.8);
+    const osakaSign = createSignSprite("⚙️ 任務出口：新北投×兒樂", "#1c1812", "#c9961c", "#ffd670");
+    osakaSign.position.set(10.6, 5.75, -10.8);
     osakaSign.userData = { clickType: "interactable", targetId: "portal-osaka" };
     clickableMeshes.push(osakaSign);
     scene.add(osakaSign);
 
-    // 8. 📡 東側牆壁：未來荒土探索傳送門（生鏽鋼架＋雷達光幕）
-    const stoneArchMat = new THREE.MeshStandardMaterial({ color: 0x4a4338, roughness: 0.78, metalness: 0.45 });
-    const fPillar1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.6, 0.45), stoneArchMat);
-    fPillar1.position.set(17.8, 1.8, -2.2);
-    scene.add(fPillar1);
-    const fPillar2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.6, 0.45), stoneArchMat);
-    fPillar2.position.set(17.8, 1.8, 1.0);
-    scene.add(fPillar2);
-    const fTop = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 3.9), stoneArchMat);
-    fTop.position.set(17.8, 3.7, -0.6);
-    scene.add(fTop);
+    // -------------------------------------------------------------------------
+    // 6. 西牆北段：核融合發電機組＋排氣管＋高壓變電盤（徹底取代酒館吧檯！）
+    // -------------------------------------------------------------------------
+    const genGroup = new THREE.Group();
+    genGroup.position.set(-16.2, 0, -4.3);
+    scene.add(genGroup);
 
-    const futureCurtain = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.7, 3.3),
-      new THREE.MeshBasicMaterial({ color: 0x56ccf2, transparent: true, opacity: 0.36, side: THREE.DoubleSide })
+    const genBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.36, 5.2), concreteMat);
+    genBase.position.y = 0.18;
+    genGroup.add(genBase);
+    const genBody = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.65, 3.6), yellowMat);
+    genBody.position.set(-0.1, 1.18, 0);
+    genGroup.add(genBody);
+    const genTopCap = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.35, 3.2), steelDark);
+    genTopCap.position.set(-0.1, 2.15, 0);
+    genGroup.add(genTopCap);
+
+    // 3 根發光綠色核融合核心管
+    [-1.0, 0, 1.0].forEach(gz => {
+      const coreTube = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.24, 1.25, 12),
+        new THREE.MeshStandardMaterial({ color: 0x3dff85, emissive: 0x16803c, roughness: 0.2 })
+      );
+      coreTube.position.set(0.62, 1.35, gz);
+      genGroup.add(coreTube);
+      const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.14, 12), steelDark);
+      capTop.position.set(0.62, 2.0, gz);
+      genGroup.add(capTop);
+    });
+    // 雙排煙生鏽煙囪直通屋頂
+    [-0.95, 0.95].forEach(ez => {
+      const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 3.8, 10), rustMat);
+      stack.position.set(-0.7, 3.9, ez);
+      genGroup.add(stack);
+    });
+    const genGlow = new THREE.PointLight(0x3dff85, 1.45, 9.5);
+    genGlow.position.set(1.6, 1.6, 0);
+    genGroup.add(genGlow);
+
+    // -------------------------------------------------------------------------
+    // 7. 西南牆：經典紅鐵殼 NUKA-COLA 自動販賣機＋補給貨箱＋生鏽油桶（互動點 tavern-bar）
+    // -------------------------------------------------------------------------
+    const nukaGroup = new THREE.Group();
+    nukaGroup.position.set(-15.5, 0, 4.8);
+    scene.add(nukaGroup);
+
+    const nukaTex = createNukaVendingTexture();
+    const nukaMat = new THREE.MeshStandardMaterial({ map: nukaTex, roughness: 0.48, metalness: 0.35 });
+    const vending = new THREE.Mesh(
+      new THREE.BoxGeometry(1.65, 3.3, 1.95),
+      [nukaMat, toolRedMat, toolRedMat, toolRedMat, toolRedMat, toolRedMat]
     );
-    futureCurtain.rotation.y = Math.PI / 2;
-    futureCurtain.position.set(17.8, 1.65, -0.6);
-    futureCurtain.userData = { clickType: "interactable", targetId: "portal-future" };
-    clickableMeshes.push(futureCurtain);
-    scene.add(futureCurtain);
+    vending.position.set(0.1, 1.65, 0);
+    vending.userData = { clickType: "interactable", targetId: "tavern-bar" };
+    clickableMeshes.push(vending);
+    nukaGroup.add(vending);
 
-    futureRing = new THREE.Mesh(
-      new THREE.RingGeometry(1.0, 1.48, 26),
-      new THREE.MeshBasicMaterial({ color: 0x56ccf2, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
+    // 販賣機頂部圓弧復古鐵帽
+    const vendCrown = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.28, 2.02), toolRedMat);
+    vendCrown.position.set(0.1, 3.42, 0);
+    nukaGroup.add(vendCrown);
+
+    // 旁邊軍綠補給鐵櫃＋堆疊飲料箱＋發光量子可樂瓶
+    const locker = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.7, 1.35), armorOliveMat);
+    locker.position.set(-0.1, 1.35, -1.95);
+    nukaGroup.add(locker);
+    const crate1 = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.72, 1.15), rustMat);
+    crate1.position.set(0.25, 0.36, 1.85);
+    crate1.rotation.y = 0.18;
+    nukaGroup.add(crate1);
+    const crate2 = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.56, 0.88), armorOliveMat);
+    crate2.position.set(0.22, 0.98, 1.82);
+    crate2.rotation.y = -0.24;
+    nukaGroup.add(crate2);
+
+    const nukaLight = new THREE.PointLight(0x38e8ff, 1.65, 8.5);
+    nukaLight.position.set(1.65, 2.1, 0);
+    nukaGroup.add(nukaLight);
+
+    const nukaSign = createSignSprite("🥤 核子可樂販賣機補給站", "#2b1210", "#d9362e", "#ffd97d");
+    nukaSign.position.set(-14.6, 4.35, 4.8);
+    nukaSign.userData = { clickType: "interactable", targetId: "tavern-bar" };
+    clickableMeshes.push(nukaSign);
+    scene.add(nukaSign);
+
+    // -------------------------------------------------------------------------
+    // 8. 東牆中段：Banana AI 設計之 OVERSEER 三螢幕 CRT 戰情控制台（移至東牆獨立戰情區！）
+    // -------------------------------------------------------------------------
+    const cmdGroup = new THREE.Group();
+    cmdGroup.position.set(16.6, 0, -2.2);
+    cmdGroup.rotation.y = -Math.PI / 2;
+    scene.add(cmdGroup);
+
+    // 工業重型鋼鐵操作底座與鍵盤斜檯
+    const deskBase = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.15, 1.35), steelDark);
+    deskBase.position.set(0, 0.58, 0.15);
+    deskBase.userData = { clickType: "interactable", targetId: "board-guild" };
+    clickableMeshes.push(deskBase);
+    cmdGroup.add(deskBase);
+    const deskSlope = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.18, 0.78), steelMid);
+    deskSlope.position.set(0, 1.24, 0.52);
+    deskSlope.rotation.x = 0.22;
+    cmdGroup.add(deskSlope);
+
+    // 螢幕外機殼＋警示黃角鐵
+    const crtHousing = new THREE.Mesh(new THREE.BoxGeometry(4.15, 2.48, 0.85), armorOliveMat);
+    crtHousing.position.set(0, 2.42, -0.18);
+    crtHousing.userData = { clickType: "interactable", targetId: "board-guild" };
+    clickableMeshes.push(crtHousing);
+    cmdGroup.add(crtHousing);
+    [[-1.98, 3.56], [1.98, 3.56], [-1.98, 1.28], [1.98, 1.28]].forEach(([cx, cy]) => {
+      const bolt = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.9), yellowMat);
+      bolt.position.set(cx, cy, -0.16);
+      cmdGroup.add(bolt);
+    });
+
+    // 載入 Banana 生成之復古三螢幕 CRT 終端機貼圖 (textures/overseer_terminal.jpg)
+    const overseerMat = new THREE.MeshStandardMaterial({
+      map: createFallbackOverseerTexture(),
+      roughness: 0.42,
+      metalness: 0.18
+    });
+    texLoader.load("textures/overseer_terminal.jpg", loadedTex => {
+      loadedTex.colorSpace = THREE.SRGBColorSpace;
+      overseerMat.map = loadedTex;
+      overseerMat.needsUpdate = true;
+    });
+    const crtFace = new THREE.Mesh(new THREE.PlaneGeometry(3.78, 2.12), overseerMat);
+    crtFace.position.set(0, 2.42, 0.27);
+    crtFace.userData = { clickType: "interactable", targetId: "board-guild" };
+    clickableMeshes.push(crtFace);
+    cmdGroup.add(crtFace);
+
+    // 頂部工業護罩與螢光綠 CRT 氣氛光
+    const crtHood = new THREE.Mesh(new THREE.BoxGeometry(4.35, 0.18, 1.1), rustMat);
+    crtHood.position.set(0, 3.72, 0.05);
+    crtHood.rotation.x = 0.15;
+    cmdGroup.add(crtHood);
+
+    const crtLight = new THREE.PointLight(0x52ff96, 1.6, 8.5);
+    crtLight.position.set(0, 2.4, 1.65);
+    cmdGroup.add(crtLight);
+
+    const boardSign = createSignSprite("🖥️ OVERSEER 任務終端機", "#102116", "#3dff85", "#52ff96");
+    boardSign.position.set(15.6, 4.6, -2.2);
+    boardSign.userData = { clickType: "interactable", targetId: "board-guild" };
+    clickableMeshes.push(boardSign);
+    scene.add(boardSign);
+
+    // -------------------------------------------------------------------------
+    // 9. 東南角：荒土無線電中繼天線塔（互動點 portal-future）
+    // -------------------------------------------------------------------------
+    const radioGroup = new THREE.Group();
+    radioGroup.position.set(15.6, 0, 6.8);
+    scene.add(radioGroup);
+
+    const rBase = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.35, 2.2), steelDark);
+    rBase.position.y = 0.68;
+    rBase.userData = { clickType: "interactable", targetId: "portal-future" };
+    clickableMeshes.push(rBase);
+    radioGroup.add(rBase);
+
+    const rMast = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 4.2, 8), rustMat);
+    rMast.position.y = 3.2;
+    radioGroup.add(rMast);
+
+    radarDish = new THREE.Group();
+    radarDish.position.set(0, 4.5, 0);
+    const dishCone = new THREE.Mesh(new THREE.ConeGeometry(1.15, 0.55, 14, 1, true), steelMid);
+    dishCone.rotation.z = Math.PI / 2.6;
+    radarDish.add(dishCone);
+    const dishTip = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), new THREE.MeshBasicMaterial({ color: 0x38e8ff }));
+    dishTip.position.set(-0.55, 0.25, 0);
+    radarDish.add(dishTip);
+    radioGroup.add(radarDish);
+
+    const rBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), new THREE.MeshBasicMaterial({ color: 0x38e8ff }));
+    rBeacon.position.set(0, 5.4, 0);
+    radioGroup.add(rBeacon);
+    beaconMeshes.push(rBeacon);
+
+    radioRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.0, 1.46, 26),
+      new THREE.MeshBasicMaterial({ color: 0x38e8ff, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
     );
-    futureRing.rotation.x = -Math.PI / 2;
-    futureRing.position.set(15.8, 0.03, -0.6);
-    futureRing.userData = { clickType: "interactable", targetId: "portal-future" };
-    clickableMeshes.push(futureRing);
-    scene.add(futureRing);
+    radioRing.rotation.x = -Math.PI / 2;
+    radioRing.position.set(13.2, 0.03, 6.0);
+    radioRing.userData = { clickType: "interactable", targetId: "portal-future" };
+    clickableMeshes.push(radioRing);
+    scene.add(radioRing);
 
-    const futureLight = new THREE.PointLight(0x4cc9f0, 2.5, 13);
-    futureLight.position.set(16.0, 2.2, -0.6);
-    scene.add(futureLight);
+    const radioLight = new THREE.PointLight(0x38e8ff, 1.6, 10);
+    radioLight.position.set(14.5, 2.5, 6.2);
+    scene.add(radioLight);
 
-    const futureSign = createSignSprite("📡 未來荒土探索傳送門", "#0e2238", "#6ab0ff", "#d4ecff");
-    futureSign.position.set(16.6, 4.5, -0.6);
+    const futureSign = createSignSprite("📡 未來荒土探索中繼站", "#0f1e29", "#38e8ff", "#c7f2ff");
+    futureSign.position.set(14.8, 5.95, 6.4);
     futureSign.userData = { clickType: "interactable", targetId: "portal-future" };
     clickableMeshes.push(futureSign);
     scene.add(futureSign);
 
-    // 9. 🥤 西側 3D 廢土核子可樂＆機修補給吧檯（鏽蝕瓦楞鐵吧檯＋核子可樂三管壓頭＋量子可樂／治療針發光瓶＋生鏽油桶＋工業吊燈！）
-    const barGroup = new THREE.Group();
-    barGroup.position.set(-14.2, 0, -0.5);
-    scene.add(barGroup);
-
-    const barFrontTex = createBarFrontTexture();
-    barFrontTex.wrapS = THREE.RepeatWrapping;
-    barFrontTex.repeat.set(3, 1);
-    const barFrontMat = new THREE.MeshStandardMaterial({ map: barFrontTex, roughness: 0.82 });
-
-    const barBody = new THREE.Mesh(
-      new THREE.BoxGeometry(1.88, 1.24, 9.8),
-      [barFrontMat, oakDark, oakDark, oakDark, oakDark, oakDark]
-    );
-    barBody.position.y = 0.62;
-    barBody.userData = { clickType: "interactable", targetId: "tavern-bar" };
-    clickableMeshes.push(barBody);
-    barGroup.add(barBody);
-
-    // 雙層厚重刮痕鋼鐵檯面＋生鏽警示角鐵
-    const barMolding = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.12, 10.0), ironDarkMat);
-    barMolding.position.y = 1.24;
-    barGroup.add(barMolding);
-
-    const barTop = new THREE.Mesh(new THREE.BoxGeometry(2.32, 0.16, 10.22), oakTop);
-    barTop.position.y = 1.36;
-    barTop.userData = { clickType: "interactable", targetId: "tavern-bar" };
-    clickableMeshes.push(barTop);
-    barGroup.add(barTop);
-
-    [[-1.08, -5.02], [1.08, -5.02], [-1.08, 5.02], [1.08, 5.02]].forEach(([bx, bz]) => {
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.24), brassMat);
-      cap.position.set(bx, 1.36, bz);
-      barGroup.add(cap);
-    });
-
-    // 吧檯正面生鏽鋼管腳踏欄杆
-    const footRail = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 9.5, 8), rustMat);
-    footRail.rotation.x = Math.PI / 2;
-    footRail.position.set(1.12, 0.18, 0);
-    barGroup.add(footRail);
-    [-4.2, -2.1, 0, 2.1, 4.2].forEach(fz => {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.07), ironDarkMat);
-      post.position.set(1.02, 0.18, fz);
-      barGroup.add(post);
-      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.18, 6), ironDarkMat);
-      foot.position.set(1.12, 0.09, fz);
-      barGroup.add(foot);
-    });
-
-    // 3D 核子可樂三管氣壓飲料機塔 (Nuka-Cola Dispenser Tower)
-    const tapBase = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.07, 1.1), ironDarkMat);
-    tapBase.position.set(0.22, 1.47, -1.6);
-    barGroup.add(tapBase);
-    const tapCol = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.72, 10), toolRedMat);
-    tapCol.position.set(0.08, 1.84, -1.6);
-    barGroup.add(tapCol);
-    const tapHead = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.2, 0.88), ironDarkMat);
-    tapHead.position.set(0.16, 2.22, -1.6);
-    barGroup.add(tapHead);
-    [[-0.28, 0xd9362e], [0, 0x38e8ff], [0.28, 0x3dff85]].forEach(([tz, handleCol]) => {
-      const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.16, 6), brassMat);
-      spout.position.set(0.32, 2.08, -1.6 + tz);
-      barGroup.add(spout);
-      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.022, 0.26, 6), new THREE.MeshStandardMaterial({ color: handleCol, emissive: handleCol, emissiveIntensity: 0.25, roughness: 0.35 }));
-      handle.position.set(0.32, 2.38, -1.6 + tz);
-      handle.rotation.z = -0.22;
-      barGroup.add(handle);
-    });
-
-    // 吧檯上的發光量子核子可樂 (Nuka-Cola Quantum) 與經典核子可樂瓶組
-    [[0.48, -3.1, 0x38e8ff, 0x0b6b88], [0.52, -0.4, 0xd9362e, 0x5c0c0c], [0.46, 1.15, 0x38e8ff, 0x0b6b88], [0.5, 3.05, 0x3dff85, 0x0b5228]].forEach(([bx, bz, col, emi]) => {
-      const bBody = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.075, 0.085, 0.28, 8),
-        new THREE.MeshStandardMaterial({ color: col, emissive: emi, roughness: 0.25 })
-      );
-      bBody.position.set(bx, 1.58, bz);
-      barGroup.add(bBody);
-      const bNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.055, 0.14, 8), new THREE.MeshStandardMaterial({ color: col, emissive: emi, roughness: 0.25 }));
-      bNeck.position.set(bx, 1.78, bz);
-      barGroup.add(bNeck);
-      const bCap = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.03, 8), brassMat);
-      bCap.position.set(bx, 1.86, bz);
-      barGroup.add(bCap);
-    });
-
-    // 吧檯上的發光治療針 (Stimpak) 與紅色手提工具盒
-    [[0.12, 1.95, 0xd9362e, 0x590b0b], [0.36, 2.25, 0x38e8ff, 0x0b4a6e], [0.05, 2.42, 0x3dff85, 0x0a592b]].forEach(([px, pz, col, emi]) => {
-      const vial = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.065, 0.065, 0.24, 8),
-        new THREE.MeshStandardMaterial({ color: col, emissive: emi, roughness: 0.2 })
-      );
-      vial.position.set(px, 1.56, pz);
-      barGroup.add(vial);
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.08, 6), ironDarkMat);
-      cap.position.set(px, 1.71, pz);
-      barGroup.add(cap);
-    });
-    const barMiniBox = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.26, 0.32), toolRedMat);
-    barMiniBox.position.set(0.35, 1.57, 0.35);
-    barMiniBox.rotation.y = 0.22;
-    barGroup.add(barMiniBox);
-
-    // 吧檯後方生鏽核子可樂＆機油補給鐵架
-    const barShelfTex = createBarShelfTexture();
-    const barShelfFront = new THREE.MeshStandardMaterial({ map: barShelfTex, roughness: 0.72 });
-    const barShelf = new THREE.Mesh(
-      new THREE.BoxGeometry(0.48, 4.1, 7.3),
-      [barShelfFront, ironDarkMat, ironDarkMat, ironDarkMat, ironDarkMat, ironDarkMat]
-    );
-    barShelf.position.set(-18.2, 2.8, -0.5);
-    scene.add(barShelf);
-    const shelfCrown = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.24, 7.7), rustMat);
-    shelfCrown.position.set(-18.08, 4.92, -0.5);
-    scene.add(shelfCrown);
-
-    // 5 座生鏽黃黑警示大油桶（含橫放堆疊油桶！）
-    const barrelTex = createBarrelTexture();
-    const barrelMat = new THREE.MeshStandardMaterial({ map: barrelTex, roughness: 0.84 });
-    for (let i = 0; i < 5; i++) {
-      const bz = -4.1 + i * 1.8;
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.5, 1.18, 12), barrelMat);
-      barrel.position.set(-16.8, 0.59, bz);
-      scene.add(barrel);
-      const barrelRim = new THREE.Mesh(new THREE.TorusGeometry(0.51, 0.04, 6, 12), ironDarkMat);
-      barrelRim.rotation.x = Math.PI / 2;
-      barrelRim.position.set(-16.8, 1.15, bz);
-      scene.add(barrelRim);
-    }
-    [-3.2, 2.2].forEach(cz => {
-      const cask = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.92, 10), barrelMat);
-      cask.rotation.z = Math.PI / 2;
-      cask.position.set(-16.8, 1.54, cz);
-      scene.add(cask);
-    });
-
-    // 吧檯上方三盞生鏽工業罩暖琥珀吊燈
-    [-3.6, -0.5, 2.6].forEach(lz => {
-      const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.8, 6), ironDarkMat);
-      chain.position.set(-14.1, 5.1, lz);
-      scene.add(chain);
-      const shade = new THREE.Mesh(new THREE.ConeGeometry(0.44, 0.28, 10), ironDarkMat);
-      shade.position.set(-14.1, 4.18, lz);
-      scene.add(shade);
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffd67a }));
-      bulb.position.set(-14.1, 4.0, lz);
-      scene.add(bulb);
-      const pHalo = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: haloTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
-      }));
-      pHalo.scale.set(1.5, 1.5, 1);
-      pHalo.position.set(-14.1, 4.0, lz);
-      scene.add(pHalo);
-      const barLampLight = new THREE.PointLight(0xffb44d, 1.1, 9.5);
-      barLampLight.position.set(-13.8, 3.85, lz);
-      scene.add(barLampLight);
-      lanternLights.push(barLampLight);
-    });
-
-    const barSign = createSignSprite("🥤 核子可樂廢土補給吧檯", "#261912", "#c9961c", "#ffd97d");
-    barSign.position.set(-14.2, 3.25, -0.5);
-    barSign.userData = { clickType: "interactable", targetId: "tavern-bar" };
-    clickableMeshes.push(barSign);
-    scene.add(barSign);
-
-    // 10. 🗺️ 中央偏南「北投 × 兒樂 廢土戰術全息地圖桌」（重鋼桌架＋Pip-Boy 地圖＋雷達信標＋輻射偵測儀＋工業工作檯燈！）
+    // -------------------------------------------------------------------------
+    // 10. 偏南中央：單座工業鋼架「北投 × 兒樂 戰術全息製圖島」（無左右對稱餐桌！）
+    // -------------------------------------------------------------------------
     const mapGroup = new THREE.Group();
-    mapGroup.position.set(0, 0, 5.2);
+    mapGroup.position.set(-2.0, 0, 5.4);
     scene.add(mapGroup);
 
-    const mapTex = createDetailedKansaiMapTexture();
-    const mapTableTop = new THREE.Mesh(
-      new THREE.BoxGeometry(5.1, 0.22, 2.5),
-      [ironDarkMat, ironDarkMat, new THREE.MeshStandardMaterial({ map: mapTex, roughness: 0.55 }), ironDarkMat, ironDarkMat, ironDarkMat]
+    const mapTex = createTacticalMapTexture();
+    const mapTop = new THREE.Mesh(
+      new THREE.BoxGeometry(4.9, 0.2, 2.35),
+      [steelDark, steelDark, new THREE.MeshStandardMaterial({ map: mapTex, roughness: 0.52 }), steelDark, steelDark, steelDark]
     );
-    mapTableTop.position.y = 0.94;
-    mapTableTop.userData = { clickType: "interactable", targetId: "map-table" };
-    clickableMeshes.push(mapTableTop);
-    mapGroup.add(mapTableTop);
+    mapTop.position.y = 0.94;
+    mapTop.userData = { clickType: "interactable", targetId: "map-table" };
+    clickableMeshes.push(mapTop);
+    mapGroup.add(mapTop);
 
-    const apron = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.22, 2.05), oakDark);
-    apron.position.y = 0.74;
-    mapGroup.add(apron);
-
-    const crossBar = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.14, 0.18), rustMat);
-    crossBar.position.y = 0.26;
-    mapGroup.add(crossBar);
-
-    [[-2.1, -0.9], [2.1, -0.9], [-2.1, 0.9], [2.1, 0.9]].forEach(([lx, lz]) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.88, 0.26), ironDarkMat);
-      leg.position.set(lx, 0.44, lz);
+    // 工業工字鋼桌腳與下層零件托盤
+    [[-2.05, -0.86], [2.05, -0.86], [-2.05, 0.86], [2.05, 0.86]].forEach(([lx, lz]) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.9, 0.22), steelDark);
+      leg.position.set(lx, 0.45, lz);
       mapGroup.add(leg);
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.36), rustMat);
-      foot.position.set(lx, 0.07, lz);
-      mapGroup.add(foot);
-      const cornerBrass = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.24, 0.26), brassMat);
-      cornerBrass.position.set(lx * 1.17, 0.95, lz * 1.28);
-      mapGroup.add(cornerBrass);
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.1, 0.32), yellowMat);
+      pad.position.set(lx, 0.05, lz);
+      mapGroup.add(pad);
     });
+    const underTray = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.08, 1.75), rustMat);
+    underTray.position.y = 0.28;
+    mapGroup.add(underTray);
 
-    // 3 個發光 Pip-Boy 戰術任務據點信標（新北投、百鬼夜行、兒童新樂園）
-    [[-1.35, -0.25, 0x3dff85], [0.0, 0.05, 0xffcc00], [1.25, 0.32, 0x38e8ff]].forEach(([px, pz, col]) => {
-      const needle = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.32, 6), ironDarkMat);
-      needle.position.set(px, 1.2, pz);
-      mapGroup.add(needle);
-      const pinHead = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.11, 0),
-        new THREE.MeshBasicMaterial({ color: col })
-      );
-      pinHead.position.set(px, 1.4, pz);
-      mapGroup.add(pinHead);
+    // 3 個發光 Pip-Boy 任務據點信標＋蓋格輻射偵測儀＋軍綠彈藥箱
+    [[-1.3, -0.22, 0x3dff85], [0.0, 0.04, 0xffcc00], [1.2, 0.28, 0x38e8ff]].forEach(([px, pz, col]) => {
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.02, 0.3, 6), steelDark);
+      pin.position.set(px, 1.18, pz);
+      mapGroup.add(pin);
+      const head = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), new THREE.MeshBasicMaterial({ color: col }));
+      head.position.set(px, 1.38, pz);
+      mapGroup.add(head);
     });
-
-    // 左側：軍綠鋼鐵彈藥零件箱＋黃銅指針羅盤
+    const geiger = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.16, 0.25), yellowMat);
+    geiger.position.set(-1.72, 1.12, 0.54);
+    geiger.rotation.y = -0.2;
+    mapGroup.add(geiger);
     const ammoBox = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.28, 0.36), armorOliveMat);
-    ammoBox.position.set(-1.78, 1.19, -0.45);
-    ammoBox.rotation.y = 0.24;
+    ammoBox.position.set(1.68, 1.18, -0.42);
+    ammoBox.rotation.y = 0.22;
     mapGroup.add(ammoBox);
 
-    const compBody = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.08, 14), brassMat);
-    compBody.position.set(1.65, 1.09, 0.58);
-    mapGroup.add(compBody);
-    const compFace = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.09, 14), new THREE.MeshBasicMaterial({ color: 0x0b2416 }));
-    compFace.position.set(1.65, 1.095, 0.58);
-    mapGroup.add(compFace);
-
-    // 左前角：黃色蓋格輻射偵測儀 (Geiger Counter)
-    const geiger = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.16, 0.24), brassMat);
-    geiger.position.set(-1.75, 1.13, 0.58);
-    geiger.rotation.y = -0.18;
-    mapGroup.add(geiger);
-
-    // 右後角：工業鐵網桌上工作燈（取代中世紀蠟燭）
-    const dLampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.08, 10), ironDarkMat);
-    dLampBase.position.set(1.92, 1.09, -0.58);
-    mapGroup.add(dLampBase);
-    const dLampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.52, 6), rustMat);
-    dLampStem.position.set(1.92, 1.35, -0.58);
-    mapGroup.add(dLampStem);
-    const dLampShade = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.2, 8), ironDarkMat);
-    dLampShade.position.set(1.85, 1.62, -0.52);
-    dLampShade.rotation.z = 0.35;
-    mapGroup.add(dLampShade);
-    const dLampGlow = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffe08a }));
-    dLampGlow.position.set(1.82, 1.54, -0.5);
-    mapGroup.add(dLampGlow);
-
-    const mapCandleLight = new THREE.PointLight(0xffbe55, 1.35, 8.0);
-    mapCandleLight.position.set(1.72, 1.75, -0.45);
-    mapGroup.add(mapCandleLight);
-    lanternLights.push(mapCandleLight);
-
-    const mapSign = createSignSprite("🗺️ 北投×兒樂 戰術地圖桌", "#122117", "#3dff85", "#52ff96");
-    mapSign.position.set(0, 2.65, 5.2);
+    const mapSign = createSignSprite("🗺️ 北投×兒樂 戰術製圖島", "#102116", "#3dff85", "#52ff96");
+    mapSign.position.set(-2.0, 2.55, 5.4);
     mapSign.userData = { clickType: "interactable", targetId: "map-table" };
     clickableMeshes.push(mapSign);
     scene.add(mapSign);
 
-    // 11. 🔧 兩張角落 3D 廢土工業檢修工作台（刮痕鋼鐵桌面＋紅色機械工具箱＋扳手＋核子可樂＋工業工作燈！）
-    const feastTableTex = createFeastTableTexture();
-    const feastTopMat = new THREE.MeshStandardMaterial({ map: feastTableTex, roughness: 0.78, metalness: 0.35 });
+    // -------------------------------------------------------------------------
+    // 11. 非對稱車間工作道具群（取代四根酒館立柱與左右對稱餐桌！）
+    // -------------------------------------------------------------------------
+    // (A) 東南中段：紅色滾輪機械工具車＋千斤頂＋輪胎疊堆＋生鏽輻射油桶
+    const mechCluster = new THREE.Group();
+    mechCluster.position.set(6.9, 0, 3.5);
+    scene.add(mechCluster);
 
-    function addWorkbench(tx, tz) {
-      const tg = new THREE.Group();
-      tg.position.set(tx, 0, tz);
-      scene.add(tg);
+    const rollCab = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.28, 0.92), toolRedMat);
+    rollCab.position.set(-0.35, 0.78, -0.25);
+    rollCab.rotation.y = -0.18;
+    mechCluster.add(rollCab);
+    [-0.3, 0.0, 0.3].forEach(dy => {
+      const pull = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.05, 0.07), steelDark);
+      pull.position.set(-0.35, 0.78 + dy, 0.23);
+      pull.rotation.y = -0.18;
+      mechCluster.add(pull);
+    });
+    // 滾輪車上方放置扳手與發光量子可樂
+    const wBar = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.05, 0.1), armorSteelMat);
+    wBar.position.set(-0.55, 1.45, -0.22);
+    wBar.rotation.y = 0.38;
+    mechCluster.add(wBar);
+    const qBottle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.07, 0.08, 0.26, 8),
+      new THREE.MeshStandardMaterial({ color: 0x38e8ff, emissive: 0x0b6b88, roughness: 0.25 })
+    );
+    qBottle.position.set(0.05, 1.55, -0.35);
+    mechCluster.add(qBottle);
 
-      const top = new THREE.Mesh(
-        new THREE.BoxGeometry(2.76, 0.16, 1.66),
-        [ironDarkMat, ironDarkMat, feastTopMat, ironDarkMat, ironDarkMat, ironDarkMat]
-      );
-      top.position.y = 0.88;
-      tg.add(top);
+    // 兩條堆疊的黑色廢土橡膠大輪胎
+    [0.2, 0.56].forEach((ty, i) => {
+      const tire = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.18, 8, 16), tireMat);
+      tire.rotation.x = Math.PI / 2;
+      tire.position.set(0.95 + i * 0.06, ty, 0.35);
+      mechCluster.add(tire);
+    });
+    // 一座生鏽黃黑油桶
+    const mBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.45, 1.15, 12), barrelMat);
+    mBarrel.position.set(1.02, 0.58, -0.68);
+    mechCluster.add(mBarrel);
 
-      const tApron = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.18, 1.28), oakDark);
-      tApron.position.y = 0.72;
-      tg.add(tApron);
-      const tBeam = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.1, 0.14), rustMat);
-      tBeam.position.y = 0.24;
-      tg.add(tBeam);
+    // (B) 西中走道旁：移動式高壓氣瓶焊接推車（紅乙炔瓶＋綠氧氣瓶＋鋼架手推車）
+    const weldCart = new THREE.Group();
+    weldCart.position.set(-8.7, 0, -0.8);
+    weldCart.rotation.y = 0.38;
+    scene.add(weldCart);
 
-      [[-1.12, -0.58], [1.12, -0.58], [-1.12, 0.58], [1.12, 0.58]].forEach(([lx, lz]) => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.82, 0.18), ironDarkMat);
-        leg.position.set(lx, 0.41, lz);
-        tg.add(leg);
-        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.1, 0.28), rustMat);
-        foot.position.set(lx, 0.05, lz);
-        tg.add(foot);
-      });
-
-      // 左側：經典 Fallout 紅色鋼鐵機械工具箱＋生鏽大扳手
-      const toolbox = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.36, 0.42), toolRedMat);
-      toolbox.position.set(-0.74, 1.14, 0.05);
-      toolbox.rotation.y = 0.12;
-      tg.add(toolbox);
-      const tbHandle = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.05, 0.05), ironDarkMat);
-      tbHandle.position.set(-0.74, 1.35, 0.05);
-      tg.add(tbHandle);
-      const wrench = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.04, 0.09), armorSteelMat);
-      wrench.position.set(-0.15, 0.98, 0.34);
-      wrench.rotation.y = -0.45;
-      tg.add(wrench);
-
-      // 中央：小型工業鐵籠工作燈
-      const wLampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.06, 8), ironDarkMat);
-      wLampBase.position.set(0.05, 0.99, -0.22);
-      tg.add(wLampBase);
-      const wLampCage = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.28, 8), new THREE.MeshBasicMaterial({ color: 0xffd269 }));
-      wLampCage.position.set(0.05, 1.16, -0.22);
-      tg.add(wLampCage);
-      const wLampTop = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.1, 8), rustMat);
-      wLampTop.position.set(0.05, 1.34, -0.22);
-      tg.add(wLampTop);
-
-      const cLight = new THREE.PointLight(0xffb44d, 0.9, 6.2);
-      cLight.position.set(0.05, 1.6, -0.22);
-      tg.add(cLight);
-      lanternLights.push(cLight);
-
-      // 右側：兩瓶發光核子可樂＋軍綠零件盒
-      [[0.74, -0.18, 0x38e8ff, 0x0b6b88], [0.96, 0.14, 0xd9362e, 0x5c0c0c]].forEach(([bx, bz, col, emi]) => {
-        const bottle = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.065, 0.075, 0.24, 8),
-          new THREE.MeshStandardMaterial({ color: col, emissive: emi, roughness: 0.25 })
-        );
-        bottle.position.set(bx, 1.08, bz);
-        tg.add(bottle);
-      });
-      const partsTray = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 0.34), armorOliveMat);
-      partsTray.position.set(0.66, 1.0, 0.36);
-      partsTray.rotation.y = -0.22;
-      tg.add(partsTray);
-    }
-    addWorkbench(-8.7, 5.8);
-    addWorkbench(8.9, 5.8);
-
-    // 12. 🏗️ 四根生鏽工業工字鋼立柱套件（水泥防撞基座＋鉚釘鋼柱＋警示斜撐＋懸吊鐵鍊＋工業鐵籠暖光壁燈！）
-    const pillarWoodTex = createPillarWoodTexture();
-    const pillarWoodMat = new THREE.MeshStandardMaterial({ map: pillarWoodTex, roughness: 0.82, metalness: 0.42 });
-
-    [[-6.3, -3.3], [6.3, -3.3], [-6.3, 3.0], [6.3, 3.0]].forEach(([px, pz]) => {
-      const pg = new THREE.Group();
-      pg.position.set(px, 0, pz);
-      scene.add(pg);
-
-      const inward = px < 0 ? 1 : -1;
-
-      // 雙層防撞水泥與警示黃基座
-      const baseBottom = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.28, 1.18), stoneBaseMat);
-      baseBottom.position.y = 0.14;
-      pg.add(baseBottom);
-      const baseTop = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.28, 0.96), stoneBaseMat);
-      baseTop.position.y = 0.42;
-      pg.add(baseTop);
-
-      // 生鏽工字鋼主柱身
-      const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.72, 5.1, 0.72), pillarWoodMat);
-      shaft.position.y = 3.1;
-      pg.add(shaft);
-
-      // 頂部工業鋼樑柱頭與鋼鐵斜撐
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.36, 1.08), ironDarkMat);
-      cap.position.y = 5.65;
-      pg.add(cap);
-      [[0.55, 0, -0.55], [-0.55, 0, 0.55], [0, 0.55, 0.55], [0, -0.55, -0.55]].forEach(([cx, cz, tilt]) => {
-        const corbel = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.82, 0.22), rustMat);
-        corbel.position.set(cx, 5.15, cz);
-        if (cx !== 0) corbel.rotation.z = tilt;
-        else corbel.rotation.x = tilt;
-        pg.add(corbel);
-      });
-
-      // 柱面安裝的小型紅鏽緊急配電箱＋電纜管
-      const fuseBox = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.62, 0.16), toolRedMat);
-      fuseBox.position.set(0, 2.35, 0.42);
-      pg.add(fuseBox);
-      const conduit = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.6, 6), ironDarkMat);
-      conduit.position.set(0, 3.85, 0.4);
-      pg.add(conduit);
-
-      // 鋼鐵彎臂＋工業鐵籠防爆燈＋暖琥珀光暈
-      const armBar = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.08, 0.08), ironDarkMat);
-      armBar.position.set(inward * 0.62, 3.85, 0);
-      pg.add(armBar);
-      const armBrace = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.07, 0.07), rustMat);
-      armBrace.position.set(inward * 0.5, 3.65, 0);
-      armBrace.rotation.z = inward * 0.68;
-      pg.add(armBrace);
-      const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.32, 6), ironDarkMat);
-      chain.position.set(inward * 0.9, 3.66, 0);
-      pg.add(chain);
-
-      const lanternCap = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.18, 8), ironDarkMat);
-      lanternCap.position.set(inward * 0.9, 3.48, 0);
-      pg.add(lanternCap);
-      const lanternGlass = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.16, 0.14, 0.32, 8),
-        new THREE.MeshBasicMaterial({ color: 0xffd97d })
-      );
-      lanternGlass.position.set(inward * 0.9, 3.24, 0);
-      pg.add(lanternGlass);
-      const lanternBot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.12, 0.08, 8), rustMat);
-      lanternBot.position.set(inward * 0.9, 3.04, 0);
-      pg.add(lanternBot);
-
-      const halo = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: haloTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
-      }));
-      halo.scale.set(1.75, 1.75, 1);
-      halo.position.set(inward * 0.9, 3.24, 0);
-      pg.add(halo);
-
-      const ll = new THREE.PointLight(0xffb44d, 1.35, 12.5);
-      ll.position.set(inward * 0.9, 3.15, 0);
-      pg.add(ll);
-      lanternLights.push(ll);
+    const cartPlate = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.12, 0.92), steelDark);
+    cartPlate.position.y = 0.24;
+    weldCart.add(cartPlate);
+    const cartBack = new THREE.Mesh(new THREE.BoxGeometry(1.28, 1.55, 0.12), rustMat);
+    cartBack.position.set(0, 1.0, -0.38);
+    weldCart.add(cartBack);
+    [-0.58, 0.58].forEach(wx => {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.12, 12), tireMat);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(wx, 0.24, -0.32);
+      weldCart.add(wheel);
+    });
+    [[-0.32, toolRedMat, 1.65], [0.32, gasGreenMat, 1.45]].forEach(([gx, gMat, gh]) => {
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, gh, 10), gMat);
+      cyl.position.set(gx, 0.3 + gh / 2, 0.02);
+      weldCart.add(cyl);
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 6), gMat);
+      dome.position.set(gx, 0.3 + gh, 0.02);
+      weldCart.add(dome);
+      const valve = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.2, 6), yellowMat);
+      valve.position.set(gx, 0.3 + gh + 0.22, 0.02);
+      weldCart.add(valve);
     });
 
-    // 13. 🛢️ 四角落廢土工業裝備堆（生鏽輻射油桶＋高壓焊接紅／綠鋼瓶氣罐＋軍綠零件補給箱，完全取代中世紀盆栽樹！）
-    const gasGreenMat = new THREE.MeshStandardMaterial({ color: 0x3f5438, roughness: 0.62, metalness: 0.45 });
-    [[-16.4, -10.4], [16.2, -10.4], [-16.4, 9.6], [16.2, 9.6]].forEach(([tx, tz], idx) => {
-      const pg = new THREE.Group();
-      pg.position.set(tx, 0, tz);
-      pg.rotation.y = idx * 1.4;
-      scene.add(pg);
-
-      // 主生鏽黃黑警示油桶
-      const drum1 = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.46, 1.18, 12), barrelMat);
-      drum1.position.set(-0.32, 0.59, 0.12);
-      pg.add(drum1);
-      const drum1Rim = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.035, 6, 12), ironDarkMat);
-      drum1Rim.rotation.x = Math.PI / 2;
-      drum1Rim.position.set(-0.32, 1.16, 0.12);
-      pg.add(drum1Rim);
-
-      // 高壓工業焊接乙炔紅鋼瓶＋氧氣橄欖綠鋼瓶（比照紅火箭車庫角落氣瓶！）
-      [[0.42, -0.22, toolRedMat, 1.85], [0.58, 0.28, gasGreenMat, 1.62]].forEach(([gx, gz, gMat, gh]) => {
-        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, gh, 10), gMat);
-        cyl.position.set(gx, gh / 2, gz);
-        pg.add(cyl);
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 6), gMat);
-        dome.position.set(gx, gh, gz);
-        pg.add(dome);
-        const valve = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 0.18, 6), brassMat);
-        valve.position.set(gx, gh + 0.22, gz);
-        pg.add(valve);
-      });
-
-      // 堆疊的生鏽金屬零件箱
-      const crate = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.54, 0.62), armorOliveMat);
-      crate.position.set(-0.22, 0.27, -0.58);
-      crate.rotation.y = 0.25;
-      pg.add(crate);
-    });
-
-    // 14. 點地板目標光環
+    // -------------------------------------------------------------------------
+    // 12. 點地板目標光環與紅火箭車庫暖塵霧燈光
+    // -------------------------------------------------------------------------
     targetMarker = new THREE.Mesh(
       new THREE.RingGeometry(0.3, 0.48, 18),
       new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.9, side: THREE.DoubleSide })
@@ -1808,27 +1386,26 @@
     targetMarker.visible = false;
     scene.add(targetMarker);
 
-    // 15. Fallout 4 紅火箭車庫風格：暖塵霧琥珀工業混合照明
-    scene.add(new THREE.AmbientLight(0xcbbba0, 0.9));
+    scene.add(new THREE.AmbientLight(0xcbbba0, 0.92));
     const dirLight = new THREE.DirectionalLight(0xffdca8, 0.72);
-    dirLight.position.set(5, 18, 12);
+    dirLight.position.set(4, 18, 12);
     scene.add(dirLight);
   }
 
   // ===========================================================================
-  // 建立 9 位家族成員 4 方向精靈角色（含頭頂 😊 微笑氣泡）
+  // 建立小隊 4 方向像素精靈角色（含頭頂 😊 微笑氣泡）
   // ===========================================================================
   function buildActors(members) {
     const loader = new THREE.TextureLoader();
     const smileTex = getSmileBubbleTexture();
 
-    members.forEach(m => {
+    members.forEach((m, idx) => {
       const group = new THREE.Group();
-      const spot = DEFAULT_SPOTS[m.id] || { x: ((members.indexOf(m) % 5) - 2) * 3.5, z: -1.5 + Math.floor(members.indexOf(m) / 5) * 3, dir: "down" };
+      const spot = DEFAULT_SPOTS[m.id] || { x: (idx - 1) * 3.8, z: -1.5, dir: "down" };
 
       const shadow = new THREE.Mesh(
         new THREE.CircleGeometry(0.5, 16),
-        new THREE.MeshBasicMaterial({ color: 0x1e0e05, transparent: true, opacity: 0.36 })
+        new THREE.MeshBasicMaterial({ color: 0x18130d, transparent: true, opacity: 0.42 })
       );
       shadow.rotation.x = -Math.PI / 2;
       shadow.position.y = 0.025;
@@ -1862,7 +1439,7 @@
       group.add(spriteMesh);
 
       const online = window.isMemberOnline ? window.isMemberOnline(m.id) : (m.id === currentPlayerId);
-      const nameTex = createNameTagSprite(m.name, online, m.id === currentPlayerId, m.inOsakaTrip);
+      const nameTex = createNameTagSprite(m.name, online, m.id === currentPlayerId);
       const nameSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: nameTex, transparent: true, depthTest: false }));
       nameSprite.scale.set(1.85, 0.49, 1);
       nameSprite.position.y = 2.25;
@@ -1979,7 +1556,7 @@
       hint.textContent = `✨ 附近：${best.title}`;
     } else {
       btn.style.display = "none";
-      hint.textContent = "🕹️ 拖曳滑動自由逛機庫 ｜ 點設備互動 ｜ 點隊友微笑 😊";
+      hint.textContent = "🕹️ 拖曳滑動巡邏機庫 ｜ 點設備互動 ｜ 點隊友微笑 😊";
     }
   }
 
@@ -1997,30 +1574,26 @@
     lastFrameTime = now;
     elapsed += dt;
 
-    if (fireLight) {
-      fireLight.intensity = 3.4 + Math.sin(elapsed * 9.5) * 0.45 + Math.cos(elapsed * 15.2) * 0.22;
+    if (paSpotlight) {
+      paSpotlight.intensity = 2.65 + Math.sin(elapsed * 6.5) * 0.22 + Math.cos(elapsed * 13.0) * 0.1;
     }
-    fireParticles.forEach(p => {
+    holoParticles.forEach(p => {
       const u = p.userData;
-      p.position.y = 0.45 + ((elapsed * u.speed + u.phase) % 0.95);
-      p.position.x = u.baseX + Math.sin(elapsed * 5 + u.phase) * 0.12;
-      const s = 1 - ((p.position.y - 0.45) / 1.05);
+      p.position.y = 0.5 + ((elapsed * u.speed + u.phase) % 1.25);
+      p.position.x = u.baseX + Math.sin(elapsed * 4 + u.phase) * 0.1;
+      const s = 1 - ((p.position.y - 0.5) / 1.35);
       p.scale.setScalar(Math.max(0.25, s));
     });
-    lanternLights.forEach((ll, i) => {
-      ll.intensity = 1.35 + Math.sin(elapsed * 3.5 + i * 1.4) * 0.14;
+    workLights.forEach((ll, i) => {
+      ll.intensity = 1.32 + Math.sin(elapsed * 2.8 + i * 1.5) * 0.1;
     });
-    chestSparkles.forEach(sp => {
-      const u = sp.userData;
-      sp.position.y = 0.95 + ((elapsed * u.speed + u.phase) % 1.15);
-      sp.position.x = u.baseX + Math.sin(elapsed * 2.5 + u.phase) * 0.12;
-      sp.rotation.y = elapsed * 3.0;
+    beaconMeshes.forEach((b, i) => {
+      const pulse = 0.85 + Math.sin(elapsed * 5 + i * 2) * 0.25;
+      b.scale.setScalar(pulse);
     });
-    candleFlames.forEach((fl, i) => {
-      fl.scale.set(1, 0.85 + Math.sin(elapsed * 12 + i) * 0.22, 1);
-    });
-    if (osakaRing) osakaRing.rotation.z = elapsed * 0.7;
-    if (futureRing) futureRing.rotation.z = -elapsed * 0.6;
+    if (radarDish) radarDish.rotation.y = Math.sin(elapsed * 0.8) * 0.9 - 0.6;
+    if (vaultRing) vaultRing.rotation.z = elapsed * 0.7;
+    if (radioRing) radioRing.rotation.z = -elapsed * 0.6;
     if (targetMarker && targetMarker.visible) {
       const sc = 0.85 + Math.sin(elapsed * 8) * 0.15;
       targetMarker.scale.set(sc, sc, 1);
@@ -2104,7 +1677,6 @@
         pushPositionToCloud(player, true);
       }
 
-      // 攝影機平滑跟隨（寬敞大廳舒適視野）
       const camTargetX = player.x * 0.72;
       const camTargetZ = player.z * 0.72 + 12.6;
       camera.position.x += (camTargetX - camera.position.x) * Math.min(1, dt * 5);
@@ -2368,7 +1940,7 @@
 
       raycaster = new THREE.Raycaster();
 
-      buildTavernEnvironment();
+      buildGarageEnvironment();
       buildActors(members);
       bindInputs(renderer.domElement);
 
@@ -2400,7 +1972,7 @@
         if (actor.lastTagKey !== key) {
           actor.lastTagKey = key;
           const oldMap = actor.nameSprite.material.map;
-          actor.nameSprite.material.map = createNameTagSprite(m.name, online, isCurrent, m.inOsakaTrip);
+          actor.nameSprite.material.map = createNameTagSprite(m.name, online, isCurrent);
           actor.nameSprite.material.needsUpdate = true;
           if (oldMap) oldMap.dispose();
         }

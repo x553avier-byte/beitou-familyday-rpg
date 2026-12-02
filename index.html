@@ -51,7 +51,7 @@
     <section id="view-tavern" class="view-section">
       <div class="sdv-box">
         <h2 class="section-title">
-          <span>☢️ VAULT 廢土工業 3D 避難所大廳</span>
+          <span>☢️ VAULT 廢土工業 3D 整備機庫</span>
           <span id="tavern-online-badge" class="wood-badge">🟢 1 / 3 人在線</span>
         </h2>
 
@@ -440,13 +440,13 @@
     window.openTavernBarDialog = function () {
       const m = getMember(currentMemberId);
       openTavernDialog(
-        "<span>🥤 核子可樂廢土補給吧檯</span>",
+        "<span>🥤 核子可樂自動販賣機補給站</span>",
         `<div class="sdv-card">
-          「歡迎來到廢土避難所吧檯，<b>${m.name}</b>！來一瓶冰鎮核子可樂（Rad 0，HP +50）補充戰力吧 🥤<br/><br/>
-          右上方巨型鋼鐵齒輪大門就是 <b>新北投 × 兒童新樂園一日任務出口</b>，點一下就能看完整時間軸！」
+          「喀啦—！<b>${m.name}</b> 投下瓶蓋，自動販賣機滾出一瓶冰鎮量子核子可樂（Rad 0，HP +50）🥤<br/><br/>
+          北牆正中央是 <b>T-60 動力裝甲整備站</b>（可檢查隨身裝備與手環），右上方則是 <b>VAULT 111 防爆齒輪大門</b>，點一下就能直接出任務！」
         </div>`,
-        `<button class="sdv-btn sdv-btn-gold" onclick="closeTavernDialog(); TavernEngine.walkToPortal('portal-osaka')">🚶 走到任務齒輪大門</button>
-         <button class="sdv-btn" onclick="closeTavernDialog()">乾杯！</button>`
+        `<button class="sdv-btn sdv-btn-gold" onclick="closeTavernDialog(); TavernEngine.walkToPortal('portal-osaka')">🚶 走到 VAULT 111 大門</button>
+         <button class="sdv-btn" onclick="closeTavernDialog()">喝一口，出發！</button>`
       );
     };
 

@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VAULT 台北一日冒險：新北投 × 兒童新樂園</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+
+  <!-- Top Vault-Tec Pip-Boy HUD (已移除 SOS 與出國功能) -->
+  <header class="hud-header">
+    <div class="hud-top">
+      <div class="player-badge" onclick="switchTab('party')">
+        <div class="avatar-frame">
+          <img id="hud-avatar" class="avatar-img" src="sprites/hero1.gif" alt="角色走路小人" />
+        </div>
+        <div class="player-info">
+          <h1>
+            <span id="hud-name">晏廷</span>
+            <span id="sync-badge" class="sync-pill sync-local">● 本機模式</span>
+          </h1>
+          <div class="sub" id="hud-subtitle">點擊切換隊員 ｜ 裝備 0/0 ｜ 花費 NT$0</div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button id="captain-hud-btn" class="captain-header-btn visible" onclick="switchTab('captain')">👑 領隊</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast">已儲存！</div>
+
+  <!-- Vault Atrium Interactive Dialog Modal -->
+  <div id="tavern-modal" class="modal-backdrop" onclick="if(event.target===this) closeTavernDialog()">
+    <div class="sdv-box modal-panel">
+      <h3 id="tavern-modal-title" class="section-title" style="margin-bottom:10px;"></h3>
+      <div id="tavern-modal-body" style="font-size:15.5px; color:var(--ink-main); margin-bottom:14px;"></div>
+      <div id="tavern-modal-actions" style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;"></div>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- =======================================================================
+         VIEW 0: THREE.JS VAULT-TEC ATRIUM (3D 異塵餘生避難所大廳)
+         ======================================================================= -->
+    <section id="view-tavern" class="view-section">
+      <div class="sdv-box">
+        <h2 class="section-title">
+          <span>☢️ VAULT-TEC 3D 避難所大廳</span>
+          <span id="tavern-online-badge" class="wood-badge">🟢 1 / 3 人在線</span>
+        </h2>
+
+        <div class="tavern-stage-shell" id="tavern-stage-shell">
+          <div class="tavern-top-bar">
+            <div id="tavern-nearby-hint" class="tavern-hint-pill">🕹️ 拖曳滑動巡邏大廳 ｜ 點齒輪大門出任務 ｜ 點隊友打招呼 😊</div>
+          </div>
+
+          <div id="tavern-canvas-wrap"></div>
+
+          <div id="floating-joy-base" class="floating-joy-base">
+            <div id="floating-joy-knob" class="floating-joy-knob"></div>
+          </div>
+
+          <div class="tavern-overlay-controls">
+            <button type="button" id="tavern-interact-btn" class="sdv-btn sdv-btn-gold">☢️ 互動</button>
+          </div>
+        </div>
+
+        <div class="adventure-portal-grid">
+          <div class="portal-card osaka-active">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <strong style="font-size:17.5px; color:var(--vault-gold);">⚙️ 避難所任務出口</strong>
+                <span class="wood-badge" style="background:#149646; color:#04170c; border-color:#8affb7;">進行中</span>
+              </div>
+              <div style="font-size:14px; color:#bcebd0; margin-top:4px;">
+                11:00 新北投吃飯 ➔ 百鬼夜行展 ➔ 15:00 兒童新樂園家庭日 ➔ 21:00 結束
+              </div>
+            </div>
+            <div style="display:flex; gap:7px; flex-wrap:wrap;">
+              <button class="sdv-btn sdv-btn-gold sdv-btn-sm" style="flex:1;" onclick="switchTab('quest')">📅 開啟一日任務時間軸</button>
+              <button class="sdv-btn sdv-btn-sm" onclick="TavernEngine.walkToPortal('portal-osaka')">🚶 走到齒輪大門</button>
+            </div>
+          </div>
+
+          <div class="portal-card future-portal">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <strong style="font-size:17.5px; color:#8ecbff;">📡 未來荒土探索傳送門</strong>
+                <span class="wood-badge">待機中</span>
+              </div>
+              <div style="font-size:14px; color:#a8cbe8; margin-top:4px;">
+                預留給下一次三人國內輕旅行或特展探險，隨時擴充新關卡！
+              </div>
+            </div>
+            <div style="display:flex; gap:7px; flex-wrap:wrap;">
+              <button class="sdv-btn sdv-btn-blue sdv-btn-sm" style="flex:1;" onclick="openFuturePortalDialog()">📡 查看預留頻道</button>
+              <button class="sdv-btn sdv-btn-sm" onclick="TavernEngine.walkToPortal('portal-future')">🚶 走到傳送門</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 1: STAT / PARTY & CHARACTER DOSSIER (3 人避難所小隊)
+         ======================================================================= -->
+    <section id="view-party" class="view-section active">
+      <div class="sdv-box">
+        <h2 class="section-title">
+          <span>☢️ VAULT 探險小隊名單</span>
+          <span id="online-count-badge" class="wood-badge">🟢 1 / 3 人上線</span>
+        </h2>
+
+        <div class="sprite-plaza">
+          <div id="sprite-roster" class="sprite-roster"></div>
+        </div>
+
+        <div id="member-profile-panel"></div>
+      </div>
+
+      <div class="sdv-box">
+        <h2 class="section-title"><span>📡 PIP-BOY 連線狀態</span></h2>
+        <div id="sync-status-detail" style="font-size:15px; color:var(--ink-main);"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 2: INV / DAY-TRIP GEAR CHECKLIST (國內一日遊裝備清單)
+         ======================================================================= -->
+    <section id="view-bag" class="view-section">
+      <div class="sdv-box">
+        <h2 class="section-title">
+          <span>🎒 <span id="bag-owner-name">晏廷</span>的一日出門裝備</span>
+          <span id="bag-progress-text" class="wood-badge">0 / 0</span>
+        </h2>
+
+        <div class="sdv-bar-wrap" style="height:16px; margin-bottom:14px;">
+          <div id="bag-progress-bar" class="sdv-bar-fill" style="width:0%"></div>
+        </div>
+
+        <div class="todo-add-row">
+          <input type="text" id="new-item-input" class="sdv-input" placeholder="新增攜帶裝備（例：防曬、拍立得、耳機）..." />
+          <button class="sdv-btn sdv-btn-gold" onclick="addTodoItem()" style="white-space:nowrap;">＋新增</button>
+        </div>
+
+        <div id="checklist-container"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 3: CAPS / DOMESTIC NT$ LOOT & SPENDING (美食＆紀念品台幣寶箱)
+         ======================================================================= -->
+    <section id="view-loot" class="view-section">
+      <div class="sdv-box">
+        <h2 class="section-title">
+          <span>🧰 <span id="loot-owner-name">晏廷</span>的戰利品＆花費寶箱</span>
+          <span id="loot-count-badge" class="wood-badge">0 件</span>
+        </h2>
+
+        <div class="loot-stats-row">
+          <div class="loot-stat-box">
+            <div class="k">📝 預計購買</div>
+            <div class="v" id="stat-planned">0 件</div>
+            <div class="subv" id="stat-planned-twd">預算 NT$0</div>
+          </div>
+          <div class="loot-stat-box">
+            <div class="k">🏆 已入手</div>
+            <div class="v" id="stat-bought">0 件</div>
+            <div class="subv">戰利品清單</div>
+          </div>
+          <div class="loot-stat-box">
+            <div class="k">💰 已花台幣</div>
+            <div class="v" id="stat-spent-twd" style="color:var(--vault-gold);">NT$0</div>
+            <div class="subv">個人總計</div>
+          </div>
+        </div>
+
+        <div class="loot-form" id="loot-form-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;">
+            <strong id="loot-form-title" style="color:var(--vault-gold); font-size:16.5px;">✨ 登記今日美食／展場紀念品／園區花費</strong>
+            <button id="cancel-edit-btn" class="sdv-btn sdv-btn-sm" style="display:none;" onclick="cancelEditLoot()">取消編輯</button>
+          </div>
+
+          <div class="status-toggle-group">
+            <button type="button" id="btn-status-planned" class="status-choice-btn active-planned" onclick="setFormLootStatus('planned')">📝 預計要買</button>
+            <button type="button" id="btn-status-bought" class="status-choice-btn" onclick="setFormLootStatus('bought')">✅ 已買入手</button>
+          </div>
+
+          <div>
+            <label class="field-label" for="loot-name-input">🎁 項目名稱 *</label>
+            <input type="text" id="loot-name-input" class="sdv-input" placeholder="例：新北投拉麵、百鬼夜行限定周邊、兒樂晚餐..." />
+          </div>
+
+          <div class="form-2col">
+            <div>
+              <label class="field-label" for="loot-shop-input">📍 地點 / 備註</label>
+              <input type="text" id="loot-shop-input" class="sdv-input" placeholder="例：新北投、展場商店、兒童新樂園" />
+            </div>
+            <div>
+              <label class="field-label" for="loot-price-input">💵 金額（台幣 NT$）</label>
+              <input type="number" min="0" step="10" id="loot-price-input" class="sdv-input" placeholder="選填，如 350" />
+            </div>
+          </div>
+
+          <div style="margin-top:9px;">
+            <label class="field-label" for="loot-qty-input">🔢 數量</label>
+            <input type="number" min="1" max="99" id="loot-qty-input" class="sdv-input" value="1" />
+          </div>
+
+          <button id="loot-submit-btn" class="sdv-btn sdv-btn-gold" style="width:100%; margin-top:11px; padding:10px; font-size:16.5px;" onclick="submitLootForm()">🧰 放入寶箱</button>
+        </div>
+
+        <div class="filter-pills" id="loot-filter-pills"></div>
+        <div id="loot-list-container"></div>
+
+        <details class="sdv-details sdv-subpanel" style="margin-top:14px;" open>
+          <summary id="team-loot-summary">👀 全隊 3 人戰利品與花費總覽</summary>
+          <div id="family-loot-overview" style="margin-top:9px;"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 4: DATA / 1-DAY MISSION TIMELINE (一日任務行程表)
+         ======================================================================= -->
+    <section id="view-quest" class="view-section">
+      <div class="sdv-box">
+        <h2 class="section-title">
+          <span id="quest-board-title">📅 任務簡報：一日行程時間軸</span>
+          <button class="sdv-btn sdv-btn-sm" onclick="switchTab('tavern')">☢️ 回大廳</button>
+        </h2>
+        <div id="day-detail-container"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 5: OVERSEER COMMAND CENTER (👑 領隊晏廷總覽)
+         ======================================================================= -->
+    <section id="view-captain" class="view-section">
+      <div class="sdv-box captain-box">
+        <h2 class="section-title" style="color:var(--vault-gold); border-bottom-color:rgba(245,202,60,0.45);">
+          <span>👑 OVERSEER 領隊點名終端機</span>
+          <button class="sdv-btn sdv-btn-gold sdv-btn-sm" onclick="copyCaptainReminder()">📋 複製集合提醒給 LINE</button>
+        </h2>
+        <div id="captain-dashboard-content"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Pip-Boy 5-Slot Hotbar -->
+  <nav class="bottom-nav">
+    <div class="hotbar-inner">
+      <button class="nav-tab active" data-tab="party" onclick="switchTab('party')">
+        <span class="slot-num">1</span>
+        <span class="icon">🧑‍🚀</span><span>隊伍</span>
+      </button>
+      <button class="nav-tab" data-tab="bag" onclick="switchTab('bag')">
+        <span class="slot-num">2</span>
+        <span class="icon">🎒</span><span>裝備</span>
+      </button>
+      <button class="nav-tab" data-tab="loot" onclick="switchTab('loot')">
+        <span class="slot-num">3</span>
+        <span class="icon">🧰</span><span>寶箱</span>
+      </button>
+      <button class="nav-tab" data-tab="quest" onclick="switchTab('quest')">
+        <span class="slot-num">4</span>
+        <span class="icon">📅</span><span>行程</span>
+      </button>
+      <button class="nav-tab" data-tab="tavern" onclick="switchTab('tavern')">
+        <span class="slot-num">5</span>
+        <span class="icon">☢️</span><span>大廳</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Three.js (UMD Build) & Vault Atrium Engine -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="trip-data.js"></script>
+  <script src="tavern.js"></script>
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    const CFG = window.TRIP_CONFIG || {};
+    const FIREBASE_CONFIG = CFG.firebaseConfig || {};
+    const CRITICAL_CHECK_IDS = CFG.criticalCheckIds || ["c1", "c2", "c3", "c4"];
+    const STORAGE_PREFIX = CFG.storagePrefix || "vault_beitou_daytrip_v1";
+    const DB_PREFIX = CFG.firebaseDbPrefix || "vault_beitou_daytrip_v1";
+    const MEMBERS = CFG.members || [];
+    const DEFAULT_CHECKLIST = CFG.defaultChecklist || [];
+    const ITINERARY_DAYS = CFG.itineraryDays || [];
+
+    const DEFAULT_MEMBER_ID = (MEMBERS[0] && MEMBERS[0].id) || "hero1";
+    let currentMemberId = localStorage.getItem(STORAGE_PREFIX + "_member") || DEFAULT_MEMBER_ID;
+    if (!MEMBERS.some(m => m.id === currentMemberId)) currentMemberId = DEFAULT_MEMBER_ID;
+    let currentTab = "party";
+    let lootFilter = "all";
+    let formLootStatus = "planned";
+    let editingLootId = null;
+    let db = null;
+    let isFirebaseConnected = false;
+
+    const sessionId = "s_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
+    let activePresenceRef = null;
+    let onlineMembers = {};
+    let partyState = {};
+
+    function normalizeArray(val, fallback) {
+      if (Array.isArray(val)) return val.filter(Boolean);
+      if (val && typeof val === "object") return Object.values(val).filter(Boolean);
+      return fallback;
+    }
+
+    function normalizeMemberState(raw) {
+      const hasChecklist = raw && raw.checklist !== undefined;
+      return {
+        checklist: hasChecklist ? normalizeArray(raw.checklist, []) : JSON.parse(JSON.stringify(DEFAULT_CHECKLIST)),
+        loot: raw && raw.loot ? normalizeArray(raw.loot, []) : []
+      };
+    }
+
+    function initDefaultState() {
+      const saved = localStorage.getItem(STORAGE_PREFIX + "_state");
+      if (saved) {
+        try { partyState = JSON.parse(saved); } catch (e) { partyState = {}; }
+      }
+      MEMBERS.forEach(m => {
+        partyState[m.id] = normalizeMemberState(partyState[m.id]);
+      });
+      saveLocalState();
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(STORAGE_PREFIX + "_state", JSON.stringify(partyState));
+    }
+
+    function isMemberOnline(memberId) {
+      if (isFirebaseConnected) {
+        return !!onlineMembers[memberId] || memberId === currentMemberId;
+      }
+      return memberId === currentMemberId;
+    }
+    window.isMemberOnline = isMemberOnline;
+
+    function registerPresence(memberId) {
+      if (!db || !isFirebaseConnected) return;
+      if (activePresenceRef) {
+        activePresenceRef.remove().catch(() => {});
+        activePresenceRef = null;
+      }
+      const ref = db.ref(`${DB_PREFIX}/presence/${memberId}/${sessionId}`);
+      activePresenceRef = ref;
+      ref.onDisconnect().remove();
+      ref.set({ online: true, updatedAt: firebase.database.ServerValue.TIMESTAMP });
+    }
+
+    function syncTavernPosition(memberId, pos) {
+      if (db && isFirebaseConnected) {
+        db.ref(DB_PREFIX + "/tavern/" + memberId).set(pos);
+      }
+    }
+    window.syncTavernPosition = syncTavernPosition;
+
+    function initFirebase() {
+      const isPreviewLocal = new URLSearchParams(window.location.search).get("local") === "1";
+      const hasConfig = !isPreviewLocal && FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL;
+      const badge = document.getElementById("sync-badge");
+      const detail = document.getElementById("sync-status-detail");
+
+      if (!hasConfig || typeof firebase === "undefined") {
+        badge.className = "sync-pill sync-local";
+        badge.textContent = "● 本機終端";
+        detail.innerHTML = `目前為 <b>Pip-Boy 單機離線模式</b>（3 人裝備勾選與台幣花費寶箱保存在本機；若填入 Firebase 設定即可跨手機即時同步大廳走動與裝備狀態）。`;
+        return;
+      }
+
+      try {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        db = firebase.database();
+        const tripRef = db.ref(DB_PREFIX + "/members");
+        const presenceRootRef = db.ref(DB_PREFIX + "/presence");
+        const tavernRef = db.ref(DB_PREFIX + "/tavern");
+
+        db.ref(".info/connected").on("value", snap => {
+          if (snap.val() === true) {
+            isFirebaseConnected = true;
+            badge.className = "sync-pill sync-online";
+            badge.textContent = "● 訊號同步";
+            detail.innerHTML = `✅ 已連線至 VAULT-TEC 雲端中繼站！${MEMBERS.length} 位隊員的<b>3D 大廳走動</b>、<b>上線狀態</b>、<b>裝備勾選</b>與<b>花費寶箱</b>皆即時同步。`;
+            registerPresence(currentMemberId);
+          } else {
+            isFirebaseConnected = false;
+            badge.className = "sync-pill sync-local";
+            badge.textContent = "● 離線快取";
+          }
+          renderAll();
+        });
+
+        presenceRootRef.on("value", snap => {
+          const val = snap.val() || {};
+          const map = {};
+          MEMBERS.forEach(m => {
+            const sessions = val[m.id];
+            map[m.id] = !!(sessions && Object.keys(sessions).length > 0);
+          });
+          onlineMembers = map;
+          renderTavernStrip();
+          renderParty();
+          renderCaptainDashboard();
+          if (window.TavernEngine) window.TavernEngine.refreshTags();
+        });
+
+        tavernRef.on("value", snap => {
+          if (window.TavernEngine) window.TavernEngine.updateRemotePositions(snap.val() || {});
+        });
+
+        tripRef.on("value", snapshot => {
+          const remoteData = snapshot.val();
+          if (remoteData) {
+            MEMBERS.forEach(m => {
+              if (remoteData[m.id]) partyState[m.id] = normalizeMemberState(remoteData[m.id]);
+            });
+            saveLocalState();
+            renderAll();
+          } else {
+            tripRef.set(partyState);
+          }
+        });
+      } catch (err) {
+        console.error("Firebase init error:", err);
+      }
+    }
+
+    function syncMemberToCloud(memberId) {
+      saveLocalState();
+      if (db && isFirebaseConnected) {
+        db.ref(DB_PREFIX + "/members/" + memberId).set(partyState[memberId]);
+      }
+    }
+
+    function getMember(id) {
+      return MEMBERS.find(m => m.id === id) || MEMBERS[0];
+    }
+
+    function selectMember(id) {
+      currentMemberId = id;
+      localStorage.setItem(STORAGE_PREFIX + "_member", id);
+      cancelEditLoot();
+      registerPresence(id);
+      if (window.TavernEngine) window.TavernEngine.setCurrentMember(id);
+      if (currentTab === "captain" && !getMember(id).isCaptain) switchTab("party");
+      renderAll();
+      showToast(`☢️ Pip-Boy 登入切換為「${getMember(id).name}」`);
+    }
+
+    function openTavernDialog(title, bodyHtml, actionsHtml) {
+      document.getElementById("tavern-modal-title").innerHTML = title;
+      document.getElementById("tavern-modal-body").innerHTML = bodyHtml;
+      document.getElementById("tavern-modal-actions").innerHTML = actionsHtml;
+      document.getElementById("tavern-modal").classList.add("open");
+    }
+
+    function closeTavernDialog() {
+      document.getElementById("tavern-modal").classList.remove("open");
+    }
+
+    window.openOsakaPortalDialog = function () {
+      const m = getMember(currentMemberId);
+      openTavernDialog(
+        "<span>⚙️ VAULT 任務出口：新北投 × 兒童新樂園</span>",
+        `<div class="sdv-card" style="margin-bottom:8px;">
+          <b>📋 任務路線：</b>${CFG.tripSubtitle}<br/>
+          <b>👥 出勤小隊：</b>${MEMBERS.map(x => x.name).join("、")}（共 ${MEMBERS.length} 人）<br/>
+          <div style="margin-top:6px; color:var(--ink-muted);">目前操作員：<b>${m.name}</b>。11:00 新北投吃飯，一路玩到 21:00 結束！</div>
+        </div>`,
+        `<button class="sdv-btn sdv-btn-gold" onclick="closeTavernDialog(); switchTab('quest')">📅 開啟一日時間軸</button>
+         <button class="sdv-btn sdv-btn-green" onclick="closeTavernDialog(); switchTab('party')">🧑‍🚀 查看隊員檔案</button>
+         <button class="sdv-btn" onclick="closeTavernDialog()">留在大廳</button>`
+      );
+    };
+
+    window.openFuturePortalDialog = function () {
+      openTavernDialog(
+        "<span>📡 未來荒土探索頻道</span>",
+        `<div class="sdv-card">
+          <b>✨ 下一次三人出遊預留傳送門</b><br/><br/>
+          這座避難所大廳隨時可以掛載下一趟新任務！無論是宜蘭溫泉、九份山城、台中美食或下一個特展，只要改 <code>trip-data.js</code> 就能秒切新副本！
+        </div>`,
+        `<button class="sdv-btn sdv-btn-blue" onclick="closeTavernDialog()">收到，待機中！</button>`
+      );
+    };
+
+    window.openGuildBoardDialog = function () {
+      const m = getMember(currentMemberId);
+      const onlineCount = MEMBERS.filter(x => isMemberOnline(x.id)).length;
+      const capBtn = m.isCaptain
+        ? `<button class="sdv-btn sdv-btn-gold" onclick="closeTavernDialog(); switchTab('captain')">👑 開啟領隊點名</button>`
+        : "";
+      openTavernDialog(
+        "<span>🖥️ OVERSEER 任務佈告終端機</span>",
+        `<div class="sdv-card">
+          <div>🟢 目前避難所上線隊員：<b>${onlineCount} / ${MEMBERS.length} 人</b></div>
+          <div style="margin-top:6px;">🍜 <b>11:00</b> 新北投吃飯 ➔ <b>百鬼夜行展</b></div>
+          <div style="margin-top:4px;">🎡 <b>15:00</b> 兒童新樂園家庭日 ➔ <b>16:00</b> 預定晚餐</div>
+          <div style="margin-top:4px;">🎢 <b>18:30 - 21:00</b> 遊樂設備正式開玩！</div>
+        </div>`,
+        `${capBtn}
+         <button class="sdv-btn sdv-btn-green" onclick="closeTavernDialog(); switchTab('quest')">📅 看詳細行程</button>
+         <button class="sdv-btn" onclick="closeTavernDialog()">關閉終端</button>`
+      );
+    };
+
+    window.openTavernBarDialog = function () {
+      const m = getMember(currentMemberId);
+      openTavernDialog(
+        "<span>🥤 核子可樂補給吧檯</span>",
+        `<div class="sdv-card">
+          「歡迎來到避難所吧檯，<b>${m.name}</b>！來一瓶冰鎮核子可樂（Rad 0，HP +50）吧 🥤<br/><br/>
+          右上方閃爍黃光的巨型齒輪門就是 <b>新北投 × 兒童新樂園一日任務出口</b>，點擊即可直接查看時間軸！」
+        </div>`,
+        `<button class="sdv-btn sdv-btn-gold" onclick="closeTavernDialog(); TavernEngine.walkToPortal('portal-osaka')">🚶 走到任務齒輪大門</button>
+         <button class="sdv-btn" onclick="closeTavernDialog()">乾杯！</button>`
+      );
+    };
+
+    function renderHud() {
+      const m = getMember(currentMemberId);
+      const st = partyState[m.id];
+      const hudImg = document.getElementById("hud-avatar");
+      if (hudImg.getAttribute("src") !== m.sprite) hudImg.src = m.sprite;
+      hudImg.alt = m.name;
+
+      document.getElementById("hud-name").textContent = m.name;
+      const list = st.checklist || [];
+      const doneCount = list.filter(i => i.done).length;
+      const spentTwd = (st.loot || [])
+        .filter(i => i.status === "bought")
+        .reduce((s, i) => s + ((Number(i.priceTwd) || 0) * (Number(i.qty) || 1)), 0);
+      const rolePrefix = m.role ? `${m.role} ｜ ` : "";
+      document.getElementById("hud-subtitle").textContent = `${rolePrefix}裝備 ${doneCount}/${list.length} ｜ 花費 NT$${spentTwd.toLocaleString()}`;
+
+      document.getElementById("captain-hud-btn").classList.toggle("visible", !!m.isCaptain);
+    }
+
+    function renderTavernStrip() {
+      const onlineTotal = MEMBERS.filter(m => isMemberOnline(m.id)).length;
+      const badge = document.getElementById("tavern-online-badge");
+      if (badge) badge.textContent = `🟢 ${onlineTotal} / ${MEMBERS.length} 人在線`;
+    }
+
+    function renderParty() {
+      const roster = document.getElementById("sprite-roster");
+      roster.innerHTML = "";
+      let onlineTotal = 0;
+
+      MEMBERS.forEach(m => {
+        const isSelected = m.id === currentMemberId;
+        const online = isMemberOnline(m.id);
+        if (online) onlineTotal++;
+
+        const tile = document.createElement("div");
+        tile.className = "sprite-tile" + (isSelected ? " selected" : "") + (online ? " is-online" : "");
+        tile.onclick = () => selectMember(m.id);
+        tile.innerHTML = `
+          ${isSelected ? '<span class="selected-arrow">▼</span>' : ''}
+          ${m.isCaptain ? '<span class="captain-corner">👑</span>' : ''}
+          <div class="sprite-stage">
+            <div class="sprite-shadow"></div>
+            <img class="sprite-walker" src="${m.sprite}" alt="${m.name}" />
+          </div>
+          <div class="sprite-name">${m.name}</div>
+          <div class="presence-pill ${online ? 'online' : 'offline'}">
+            <span class="presence-dot"></span>
+            <span>${online ? '上線中' : '待機'}</span>
+          </div>
+        `;
+        roster.appendChild(tile);
+      });
+
+      document.getElementById("online-count-badge").textContent = `🟢 ${onlineTotal} / ${MEMBERS.length} 人上線`;
+
+      const activeM = getMember(currentMemberId);
+      const activeSt = partyState[activeM.id];
+      const activeOnline = isMemberOnline(activeM.id);
+      const panel = document.getElementById("member-profile-panel");
+
+      const checklist = activeSt.checklist || [];
+      const doneCount = checklist.filter(i => i.done).length;
+      const packPct = checklist.length ? Math.round((doneCount / checklist.length) * 100) : 0;
+
+      const loot = activeSt.loot || [];
+      const boughtItems = loot.filter(i => i.status === "bought");
+      const plannedItems = loot.filter(i => i.status !== "bought");
+      const spentTwd = boughtItems.reduce((s, i) => s + ((Number(i.priceTwd) || 0) * (Number(i.qty) || 1)), 0);
+
+      const captainBanner = activeM.isCaptain
+        ? `
+          <div class="sdv-card" style="border-color:var(--vault-gold); background:rgba(245,202,60,0.12); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div>
+              <strong style="color:var(--vault-gold); font-size:16.5px;">👑 OVERSEER 領隊終端已解鎖</strong>
+              <div style="font-size:14px; color:#dcefd9;">一鍵檢查晏廷、下巴、德豪 3 人裝備帶齊沒，並統計今日總花費！</div>
+            </div>
+            <button class="sdv-btn sdv-btn-gold" onclick="switchTab('captain')">👑 開啟領隊總覽</button>
+          </div>
+        `
+        : "";
+
+      panel.innerHTML = `
+        <div class="profile-pop">
+          ${captainBanner}
+          <div class="dialogue-hero">
+            <div class="dialogue-portrait-col">
+              <div class="sdv-portrait-box">
+                <img src="${activeM.avatar}" alt="${activeM.name}" />
+              </div>
+              <div class="name-plaque">${activeM.name}</div>
+            </div>
+
+            <div class="dialogue-content">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                ${activeM.role ? `<span class="role-tag">☢️ ${activeM.role}</span>` : ''}
+                ${activeM.isCaptain ? '<span class="wood-badge captain">👑 領隊</span>' : ''}
+                <span class="presence-pill ${activeOnline ? 'online' : 'offline'}" style="margin-top:0; font-size:13px; padding:2px 9px;">
+                  <span class="presence-dot"></span>
+                  <span>${activeOnline ? '訊號連線中' : '待機'}</span>
+                </span>
+              </div>
+
+              ${activeM.special ? `<div class="special-bar">S.P.E.C.I.A.L. // ${activeM.special}</div>` : ''}
+
+              ${activeM.quote ? `<div class="dialogue-speech">${activeM.quote}</div>` : ''}
+
+              ${activeM.gearNote ? `<div class="sdv-subpanel" style="font-size:14.5px; color:#d0ecff;">🧭 <b>小隊定位：</b>${activeM.gearNote}</div>` : ''}
+            </div>
+          </div>
+
+          <div class="profile-detail-grid">
+            <div class="profile-stat-card" onclick="switchTab('bag')">
+              <div class="st-head"><span>🎒 出門裝備檢查</span><span>${packPct}%</span></div>
+              <div class="st-val">${doneCount} / ${checklist.length} 項</div>
+              <div class="sdv-bar-wrap"><div class="sdv-bar-fill" style="width:${packPct}%"></div></div>
+              <div class="st-sub">點此勾選裝備 ➔</div>
+            </div>
+
+            <div class="profile-stat-card" onclick="switchTab('loot')">
+              <div class="st-head"><span>🧰 美食＆戰利品</span><span>${loot.length} 筆</span></div>
+              <div class="st-val" style="color:var(--vault-gold);">NT$${spentTwd.toLocaleString()}</div>
+              <div class="st-sub">已買 ${boughtItems.length} ／ 預計 ${plannedItems.length} ➔</div>
+            </div>
+
+            <div class="profile-stat-card" onclick="switchTab('quest')">
+              <div class="st-head"><span>📅 今日任務</span><span>11:00 - 21:00</span></div>
+              <div class="st-val">新北投 × 兒樂</div>
+              <div class="st-sub">查看完整時間軸 ➔</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChecklist() {
+      const m = getMember(currentMemberId);
+      const list = partyState[m.id].checklist || [];
+      const doneCount = list.filter(i => i.done).length;
+      const pct = list.length ? Math.round((doneCount / list.length) * 100) : 0;
+
+      document.getElementById("bag-owner-name").textContent = m.name;
+      document.getElementById("bag-progress-text").textContent = `${doneCount} / ${list.length} (${pct}%)`;
+      document.getElementById("bag-progress-bar").style.width = `${pct}%`;
+
+      const container = document.getElementById("checklist-container");
+      container.innerHTML = "";
+
+      list.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "check-item" + (item.done ? " done" : "");
+        row.innerHTML = `
+          <label class="check-label">
+            <input type="checkbox" class="sdv-checkbox" ${item.done ? "checked" : ""} onchange="toggleTodo(${idx})" />
+            <span class="item-text">${escapeHtml(item.text)}</span>
+          </label>
+          <button class="icon-action-btn" onclick="deleteTodo(${idx})" title="刪除">✕</button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function toggleTodo(idx) {
+      const list = partyState[currentMemberId].checklist;
+      list[idx].done = !list[idx].done;
+      syncMemberToCloud(currentMemberId);
+      renderAll();
+    }
+
+    function addTodoItem() {
+      const input = document.getElementById("new-item-input");
+      const val = input.value.trim();
+      if (!val) return;
+      partyState[currentMemberId].checklist.unshift({
+        id: "custom_" + Date.now(),
+        text: val,
+        done: false
+      });
+      input.value = "";
+      syncMemberToCloud(currentMemberId);
+      renderAll();
+      showToast("🎒 已加入 Pip-Boy 裝備清單！");
+    }
+
+    function deleteTodo(idx) {
+      partyState[currentMemberId].checklist.splice(idx, 1);
+      syncMemberToCloud(currentMemberId);
+      renderAll();
+    }
+
+    function setFormLootStatus(status) {
+      formLootStatus = status;
+      document.getElementById("btn-status-planned").className = "status-choice-btn" + (status === "planned" ? " active-planned" : "");
+      document.getElementById("btn-status-bought").className = "status-choice-btn" + (status === "bought" ? " active-bought" : "");
+    }
+
+    function submitLootForm() {
+      const nameEl = document.getElementById("loot-name-input");
+      const shopEl = document.getElementById("loot-shop-input");
+      const priceEl = document.getElementById("loot-price-input");
+      const qtyEl = document.getElementById("loot-qty-input");
+
+      const name = nameEl.value.trim();
+      if (!name) {
+        showToast("⚠️ 請輸入項目名稱！");
+        nameEl.focus();
+        return;
+      }
+
+      const priceVal = priceEl.value !== "" && Number.isFinite(Number(priceEl.value)) ? Math.max(0, Math.round(Number(priceEl.value))) : null;
+      const qtyVal = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+      const list = partyState[currentMemberId].loot;
+
+      if (editingLootId) {
+        const idx = list.findIndex(item => item.id === editingLootId);
+        if (idx !== -1) {
+          list[idx] = { ...list[idx], name, status: formLootStatus, shop: shopEl.value.trim(), priceTwd: priceVal, qty: qtyVal };
+        }
+        showToast(`✨ 已更新寶箱項目「${name}」`);
+        cancelEditLoot();
+      } else {
+        list.unshift({
+          id: "loot_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          name,
+          status: formLootStatus,
+          shop: shopEl.value.trim(),
+          priceTwd: priceVal,
+          qty: qtyVal,
+          createdAt: new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false })
+        });
+        showToast(formLootStatus === "bought" ? `🎉 已入手「${name}」！` : `📝 已加入預計清單「${name}」`);
+        clearLootFormFields();
+      }
+
+      syncMemberToCloud(currentMemberId);
+      renderAll();
+    }
+
+    function clearLootFormFields() {
+      document.getElementById("loot-name-input").value = "";
+      document.getElementById("loot-shop-input").value = "";
+      document.getElementById("loot-price-input").value = "";
+      document.getElementById("loot-qty-input").value = "1";
+    }
+
+    function startEditLoot(lootId) {
+      const item = partyState[currentMemberId].loot.find(x => x.id === lootId);
+      if (!item) return;
+      editingLootId = lootId;
+      setFormLootStatus(item.status || "planned");
+      document.getElementById("loot-name-input").value = item.name || "";
+      document.getElementById("loot-shop-input").value = item.shop || "";
+      document.getElementById("loot-price-input").value = item.priceTwd !== null && item.priceTwd !== undefined ? item.priceTwd : "";
+      document.getElementById("loot-qty-input").value = item.qty || 1;
+      document.getElementById("loot-form-title").textContent = `✏️ 編輯項目：${item.name}`;
+      document.getElementById("loot-submit-btn").textContent = "💾 儲存修改";
+      document.getElementById("cancel-edit-btn").style.display = "inline-flex";
+      document.getElementById("loot-form-box").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function cancelEditLoot() {
+      editingLootId = null;
+      clearLootFormFields();
+      setFormLootStatus("planned");
+      document.getElementById("loot-form-title").textContent = "✨ 登記今日美食／展場紀念品／園區花費";
+      document.getElementById("loot-submit-btn").textContent = "🧰 放入寶箱";
+      document.getElementById("cancel-edit-btn").style.display = "none";
+    }
+
+    function toggleLootStatus(lootId) {
+      const item = partyState[currentMemberId].loot.find(x => x.id === lootId);
+      if (!item) return;
+      item.status = item.status === "bought" ? "planned" : "bought";
+      syncMemberToCloud(currentMemberId);
+      renderAll();
+      showToast(item.status === "bought" ? `🎉 戰利品入手：${item.name}！` : `📝 移回預計清單：${item.name}`);
+    }
+
+    function deleteLoot(lootId) {
+      const list = partyState[currentMemberId].loot;
+      const idx = list.findIndex(x => x.id === lootId);
+      if (idx === -1) return;
+      if (editingLootId === lootId) cancelEditLoot();
+      list.splice(idx, 1);
+      syncMemberToCloud(currentMemberId);
+      renderAll();
+      showToast("🗑️ 已從寶箱移除");
+    }
+
+    function setLootFilter(f) {
+      lootFilter = f;
+      renderLoot();
+    }
+
+    function renderLoot() {
+      const m = getMember(currentMemberId);
+      const list = partyState[m.id].loot || [];
+
+      document.getElementById("loot-owner-name").textContent = m.name;
+      document.getElementById("loot-count-badge").textContent = `${list.length} 件`;
+
+      const plannedItems = list.filter(i => i.status !== "bought");
+      const boughtItems = list.filter(i => i.status === "bought");
+      const plannedTwd = plannedItems.reduce((s, i) => s + ((Number(i.priceTwd) || 0) * (Number(i.qty) || 1)), 0);
+      const boughtTwd = boughtItems.reduce((s, i) => s + ((Number(i.priceTwd) || 0) * (Number(i.qty) || 1)), 0);
+
+      document.getElementById("stat-planned").textContent = `${plannedItems.length} 件`;
+      document.getElementById("stat-planned-twd").textContent = plannedTwd > 0 ? `預算 NT$${plannedTwd.toLocaleString()}` : "未填金額";
+      document.getElementById("stat-bought").textContent = `${boughtItems.length} 件`;
+      document.getElementById("stat-spent-twd").textContent = `NT$${boughtTwd.toLocaleString()}`;
+
+      const filters = [
+        { key: "all", label: `全部 (${list.length})` },
+        { key: "planned", label: `📝 預計要買 (${plannedItems.length})` },
+        { key: "bought", label: `🏆 已買入手 (${boughtItems.length})` }
+      ];
+      document.getElementById("loot-filter-pills").innerHTML = filters.map(f =>
+        `<button class="filter-pill ${lootFilter === f.key ? 'active' : ''}" onclick="setLootFilter('${f.key}')">${f.label}</button>`
+      ).join("");
+
+      const filtered = list.filter(i => {
+        if (lootFilter === "planned") return i.status !== "bought";
+        if (lootFilter === "bought") return i.status === "bought";
+        return true;
+      });
+
+      const container = document.getElementById("loot-list-container");
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="sdv-card" style="text-align:center; padding:18px; color:var(--ink-muted);">
+            <div style="font-size:28px; margin-bottom:4px;">🧰</div>
+            <div style="font-size:16.5px; font-weight:bold; color:var(--pip-green);">補給寶箱目前空空的！</div>
+            <div style="font-size:14.5px; margin-top:4px;">可以把新北投想吃的美食、百鬼夜行周邊或兒童新樂園花費記在這裡喔！</div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = filtered.map(item => {
+          const isBought = item.status === "bought";
+          const qty = Number(item.qty) || 1;
+          const totalTwd = item.priceTwd !== null && item.priceTwd !== undefined && item.priceTwd !== "" ? Number(item.priceTwd) * qty : null;
+          return `
+            <div class="loot-item ${isBought ? 'bought' : 'planned'}">
+              <div class="loot-item-top">
+                <div class="loot-title">
+                  ${isBought ? '🏆' : '📝'} ${escapeHtml(item.name)}
+                  ${qty > 1 ? `<span class="wood-badge" style="margin-left:4px;">×${qty}</span>` : ''}
+                </div>
+                <span class="mini-tag" style="${isBought ? 'background:rgba(16,94,46,0.85); color:#9effc2;' : 'background:rgba(245,202,60,0.18); border-color:var(--vault-gold); color:var(--vault-gold);'}">
+                  ${isBought ? '✅ 已買' : '⏳ 預計'}
+                </span>
+              </div>
+              <div class="loot-meta-tags">
+                ${item.shop ? `<span class="mini-tag shop">📍 ${escapeHtml(item.shop)}</span>` : ''}
+                ${totalTwd !== null ? `<span class="mini-tag price">💵 NT$${totalTwd.toLocaleString()}</span>` : ''}
+              </div>
+              <div class="loot-actions">
+                <button class="sdv-btn sdv-btn-sm ${isBought ? '' : 'sdv-btn-green'}" onclick="toggleLootStatus('${item.id}')">
+                  ${isBought ? '↩️ 改回預計' : '✅ 標記已入手！'}
+                </button>
+                <div style="display:flex; gap:6px;">
+                  <button class="icon-action-btn" onclick="startEditLoot('${item.id}')">✏️ 編輯</button>
+                  <button class="icon-action-btn" onclick="deleteLoot('${item.id}')">✕ 刪除</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const famEl = document.getElementById("family-loot-overview");
+      let teamTotal = 0;
+      const famBlocks = MEMBERS.map(mem => {
+        const items = partyState[mem.id].loot || [];
+        const memSpent = items.filter(i => i.status === "bought").reduce((s, i) => s + ((Number(i.priceTwd) || 0) * (Number(i.qty) || 1)), 0);
+        teamTotal += memSpent;
+        if (items.length === 0) return "";
+        return `
+          <div class="sdv-card" style="padding:10px; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <img class="fw-mini-avatar" src="${mem.avatar}" alt="${mem.name}" />
+                <strong style="color:var(--vault-gold); font-size:16px;">${mem.name}</strong>
+              </div>
+              <span style="font-size:14px; color:var(--pip-green); font-weight:bold;">已花 NT$${memSpent.toLocaleString()}</span>
+            </div>
+            <div>
+              ${items.map(it => `<span class="mini-tag" style="display:inline-block; margin:2px 4px 3px 0;">${it.status === 'bought' ? '✅' : '📝'} ${escapeHtml(it.name)}${(it.qty || 1) > 1 ? '×' + it.qty : ''}</span>`).join("")}
+            </div>
+          </div>
+        `;
+      }).filter(Boolean);
+
+      document.getElementById("team-loot-summary").textContent = `👀 全隊 ${MEMBERS.length} 人戰利品與花費總覽（合計 NT$${teamTotal.toLocaleString()}）`;
+      famEl.innerHTML = famBlocks.length > 0
+        ? famBlocks.join("")
+        : `<div style="font-size:14.5px; color:var(--ink-muted); padding:6px;">全隊目前尚未登記任何花費或紀念品項目。</div>`;
+    }
+
+    function buildCaptainReportData() {
+      let totalTasks = 0, totalDone = 0, totalSpentTwd = 0;
+      const alerts = [];
+      const memberReports = [];
+
+      MEMBERS.forEach(m => {
+        const st = partyState[m.id];
+        const list = st.checklist || [];
+        const done = list.filter(i => i.done).length;
+        const missingItems = list.filter(i => !i.done);
+        const missingCritical = missingItems.filter(i => CRITICAL_CHECK_IDS.includes(i.id));
+
+        totalTasks += list.length;
+        totalDone += done;
+
+        const loot = st.loot || [];
+        const bought = loot.filter(i => i.status === "bought");
+        const planned = loot.filter(i => i.status !== "bought");
+        const spentTwd = bought.reduce((s, i) => s + ((Number(i.priceTwd) || 0) * (Number(i.qty) || 1)), 0);
+        totalSpentTwd += spentTwd;
+
+        const issues = [];
+        if (missingCritical.length > 0) {
+          issues.push(`必帶未勾：${missingCritical.map(i => i.text.split("（")[0]).join("、")}`);
+        }
+        if (issues.length > 0) alerts.push({ member: m, issues });
+
+        memberReports.push({
+          member: m,
+          done,
+          total: list.length,
+          pct: list.length ? Math.round((done / list.length) * 100) : 100,
+          missingItems,
+          boughtCount: bought.length,
+          plannedCount: planned.length,
+          spentTwd,
+          issues
+        });
+      });
+
+      return {
+        overallPackPct: totalTasks ? Math.round((totalDone / totalTasks) * 100) : 0,
+        totalDone,
+        totalTasks,
+        totalSpentTwd,
+        alerts,
+        memberReports
+      };
+    }
+
+    function renderCaptainDashboard() {
+      const container = document.getElementById("captain-dashboard-content");
+      if (!container) return;
+      const cur = getMember(currentMemberId);
+      if (!cur.isCaptain) {
+        const cap = MEMBERS.find(x => x.isCaptain) || MEMBERS[0];
+        container.innerHTML = `
+          <div class="sdv-card" style="text-align:center; padding:22px;">
+            <div style="font-size:32px;">🔒</div>
+            <strong style="font-size:18px; color:var(--vault-gold);">此終端機為領隊（${cap.name}）專用</strong>
+            <div style="margin-top:6px; color:var(--ink-muted);">切換回領隊即可檢視全隊裝備整備與花費總覽。</div>
+            <button class="sdv-btn sdv-btn-gold" style="margin-top:12px;" onclick="selectMember('${cap.id}')">👑 切換為${cap.name}</button>
+          </div>
+        `;
+        return;
+      }
+
+      const r = buildCaptainReportData();
+
+      const alertsHtml = r.alerts.length === 0
+        ? `<div class="alert-card ok"><strong style="color:var(--pip-green); font-size:16.5px;">✅ 全隊 ${MEMBERS.length} 人關鍵必帶裝備皆已準備完成，可以出發！</strong></div>`
+        : `<div class="alert-card">
+            <strong style="color:#ff8f87; font-size:16.5px;">⚠️ 裝備遺漏提醒（共 ${r.alerts.length} 位隊員尚未勾齊）</strong>
+            <div style="margin-top:7px;">
+              ${r.alerts.map(a => `<div style="margin-bottom:5px; font-size:14.5px;"><b>${a.member.name}：</b>${a.issues.join(" ｜ ")}</div>`).join("")}
+            </div>
+          </div>`;
+
+      const summaryHtml = `
+        <div class="loot-stats-row">
+          <div class="loot-stat-box">
+            <div class="k">👥 出勤隊員</div>
+            <div class="v">${MEMBERS.length} 人</div>
+            <div class="subv">${MEMBERS.map(x => x.name).join("・")}</div>
+          </div>
+          <div class="loot-stat-box">
+            <div class="k">🎒 裝備整備率</div>
+            <div class="v">${r.overallPackPct}%</div>
+            <div class="subv">${r.totalDone} / ${r.totalTasks} 項</div>
+          </div>
+          <div class="loot-stat-box">
+            <div class="k">💰 全隊總花費</div>
+            <div class="v" style="color:var(--vault-gold);">NT$${r.totalSpentTwd.toLocaleString()}</div>
+            <div class="subv">台幣統計</div>
+          </div>
+        </div>
+      `;
+
+      const membersHtml = r.memberReports.map(rep => {
+        const m = rep.member;
+        const online = isMemberOnline(m.id);
+        const missingTags = rep.missingItems.length === 0
+          ? `<span class="ok-tag">✅ 出門裝備全部打勾完成！</span>`
+          : rep.missingItems.map(it => {
+              const isCrit = CRITICAL_CHECK_IDS.includes(it.id);
+              return `<span class="missing-tag" style="${isCrit ? '' : 'background:rgba(245,202,60,0.14); border-color:var(--vault-gold); color:var(--vault-gold);'}">${isCrit ? '❗' : '⬜'} ${escapeHtml(it.text.split("（")[0])}</span>`;
+            }).join("");
+
+        return `
+          <div class="captain-member-card ${rep.issues.length > 0 ? 'has-issue' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <div style="display:flex; align-items:center; gap:9px;">
+                <img class="fw-mini-avatar" style="width:46px; height:46px;" src="${m.avatar}" alt="${m.name}" />
+                <div>
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <strong style="font-size:17.5px; color:var(--vault-gold);">${m.name}</strong>
+                    ${m.role ? `<span class="role-tag" style="font-size:12px;">${m.role}</span>` : ''}
+                    <span class="presence-pill ${online ? 'online' : 'offline'}" style="margin-top:0;"><span class="presence-dot"></span>${online ? '上線' : '待機'}</span>
+                  </div>
+                  <div style="font-size:13px; color:var(--ink-muted);">🎒 裝備 ${rep.done}/${rep.total} (${rep.pct}%) ｜ 💵 已花 NT$${rep.spentTwd.toLocaleString()}</div>
+                </div>
+              </div>
+              <button class="sdv-btn sdv-btn-sm" onclick="selectMember('${m.id}'); switchTab('bag')">🔍 檢視裝備</button>
+            </div>
+            <div class="sdv-bar-wrap" style="height:10px; margin-bottom:8px;"><div class="sdv-bar-fill" style="width:${rep.pct}%"></div></div>
+            <div style="font-size:13.5px;"><b>尚未勾選項目：</b><div style="margin-top:4px;">${missingTags}</div></div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = summaryHtml + alertsHtml + membersHtml;
+    }
+
+    function copyCaptainReminder() {
+      const r = buildCaptainReportData();
+      let lines = [
+        `☢️【${CFG.tripTitle}・領隊集合點名】`,
+        `📍 11:00 新北投吃飯 ➔ 百鬼夜行展 ➔ 15:00 兒童新樂園家庭日 ➔ 16:00 預定晚餐 ➔ 18:30 遊樂設施開玩 ➔ 21:00 結束`,
+        `🎒 全隊裝備準備進度：${r.overallPackPct}%（${r.totalDone}/${r.totalTasks}）`,
+        ``
+      ];
+      if (r.alerts.length === 0) {
+        lines.push(`✅ 全員必帶裝備（悠遊卡／行動電源／票券證件／錢包）皆已備妥！`);
+      } else {
+        lines.push(`⚠️ 出門前記得檢查必帶裝備：`);
+        r.alerts.forEach(a => lines.push(`• ${a.member.name}：${a.issues.join("；")}`));
+      }
+      const msg = lines.join("\n");
+      navigator.clipboard.writeText(msg).then(() => {
+        showToast("📋 已複製集合提醒！直接貼到 LINE 群組");
+      }).catch(() => alert(msg));
+    }
+
+    function renderQuest() {
+      const dayData = ITINERARY_DAYS[0];
+      if (!dayData) return;
+      const container = document.getElementById("day-detail-container");
+      const itemsHtml = (dayData.items || []).map(it => `<span class="equip-tag">${it}</span>`).join("");
+      const eventsHtml = (dayData.events || []).map(ev => `
+        <div class="timeline-row">
+          <div class="time-badge">
+            <span>${ev.time}</span>
+            ${ev.tag ? `<span class="time-tag-pill">${ev.tag}</span>` : ""}
+          </div>
+          <div style="font-size:15.5px; margin-top:4px; color:var(--ink-main);">${ev.desc}</div>
+        </div>
+      `).join("");
+
+      const mapsHtml = (dayData.quickMaps && dayData.quickMaps.length)
+        ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; padding-top:12px; border-top:1px dashed rgba(61,255,133,0.3);">
+            ${dayData.quickMaps.map(mp => `<a href="${mp.url}" target="_blank" class="sdv-btn sdv-btn-blue sdv-btn-sm" style="flex:1; min-width:160px;">${mp.label}</a>`).join("")}
+           </div>`
+        : "";
+
+      container.innerHTML = `
+        <div class="sdv-card">
+          <div style="font-size:14.5px; color:var(--vault-gold); font-weight:bold;">📍 ${dayData.location || "台北一日遊"}</div>
+          <h3 style="margin:5px 0 12px 0; font-size:19px; color:var(--pip-green);">${dayData.title}</h3>
+
+          <div class="equip-box">
+            <h4>🎒 今日建議攜帶裝備</h4>
+            <div class="equip-tags">${itemsHtml}</div>
+          </div>
+
+          <div style="margin-top:14px;">${eventsHtml}</div>
+          ${mapsHtml}
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderHud();
+      renderTavernStrip();
+      renderParty();
+      renderChecklist();
+      renderLoot();
+      renderQuest();
+      renderCaptainDashboard();
+      if (window.TavernEngine) window.TavernEngine.refreshTags();
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-tab").forEach(el => el.classList.remove("active"));
+
+      const targetView = document.getElementById("view-" + tabName);
+      if (targetView) targetView.classList.add("active");
+      const targetTab = document.querySelector(`.nav-tab[data-tab="${tabName}"]`);
+      if (targetTab) targetTab.classList.add("active");
+
+      if (window.TavernEngine) {
+        if (tabName === "tavern" && !window.TavernEngine.isInitialized()) {
+          window.TavernEngine.init(MEMBERS, currentMemberId);
+        }
+        window.TavernEngine.setActive(tabName === "tavern");
+      }
+      if (tabName === "captain") renderCaptainDashboard();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showToast(text) {
+      const t = document.getElementById("toast");
+      t.textContent = text;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2300);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    document.getElementById("new-item-input").addEventListener("keypress", e => {
+      if (e.key === "Enter") addTodoItem();
+    });
+    document.getElementById("loot-name-input").addEventListener("keypress", e => {
+      if (e.key === "Enter") submitLootForm();
+    });
+
+    initDefaultState();
+    renderAll();
+    initFirebase();
+  </script>
+</body>
+</html>

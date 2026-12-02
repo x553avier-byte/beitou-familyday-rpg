@@ -11,7 +11,7 @@
 </head>
 <body>
 
-  <!-- Top Vault-Tec Pip-Boy HUD (已移除 SOS 與出國功能) -->
+  <!-- Top Vault-Tec Pip-Boy HUD (純國內一日遊，已移除 SOS、出國與寶箱功能) -->
   <header class="hud-header">
     <div class="hud-top">
       <div class="player-badge" onclick="switchTab('party')">
@@ -21,9 +21,9 @@
         <div class="player-info">
           <h1>
             <span id="hud-name">晏廷</span>
-            <span id="sync-badge" class="sync-pill sync-local">● 本機模式</span>
+            <span id="sync-badge" class="sync-pill sync-local">● 本機終端</span>
           </h1>
-          <div class="sub" id="hud-subtitle">點擊切換隊員 ｜ 裝備 0/0 ｜ 花費 NT$0</div>
+          <div class="sub" id="hud-subtitle">點擊切換隊員 ｜ 裝備 0/0</div>
         </div>
       </div>
       <div class="hud-right">
@@ -46,12 +46,12 @@
   <main class="container">
 
     <!-- =======================================================================
-         VIEW 0: THREE.JS VAULT-TEC ATRIUM (3D 異塵餘生避難所大廳)
+         VIEW 0: THREE.JS WASTELAND INDUSTRIAL VAULT ATRIUM (3D 廢土工業避難所大廳)
          ======================================================================= -->
     <section id="view-tavern" class="view-section">
       <div class="sdv-box">
         <h2 class="section-title">
-          <span>☢️ VAULT-TEC 3D 避難所大廳</span>
+          <span>☢️ VAULT 廢土工業 3D 避難所大廳</span>
           <span id="tavern-online-badge" class="wood-badge">🟢 1 / 3 人在線</span>
         </h2>
 
@@ -79,7 +79,7 @@
                 <span class="wood-badge" style="background:#149646; color:#04170c; border-color:#8affb7;">進行中</span>
               </div>
               <div style="font-size:14px; color:#bcebd0; margin-top:4px;">
-                11:00 新北投吃飯 ➔ 百鬼夜行展 ➔ 15:00 兒童新樂園家庭日 ➔ 21:00 結束
+                11:00 新北投吃飯 ➔ 百鬼夜行展 ➔ 15:00 兒童新樂園家庭日（手環）➔ 21:00 結束
               </div>
             </div>
             <div style="display:flex; gap:7px; flex-wrap:wrap;">
@@ -154,80 +154,7 @@
     </section>
 
     <!-- =======================================================================
-         VIEW 3: CAPS / DOMESTIC NT$ LOOT & SPENDING (美食＆紀念品台幣寶箱)
-         ======================================================================= -->
-    <section id="view-loot" class="view-section">
-      <div class="sdv-box">
-        <h2 class="section-title">
-          <span>🧰 <span id="loot-owner-name">晏廷</span>的戰利品＆花費寶箱</span>
-          <span id="loot-count-badge" class="wood-badge">0 件</span>
-        </h2>
-
-        <div class="loot-stats-row">
-          <div class="loot-stat-box">
-            <div class="k">📝 預計購買</div>
-            <div class="v" id="stat-planned">0 件</div>
-            <div class="subv" id="stat-planned-twd">預算 NT$0</div>
-          </div>
-          <div class="loot-stat-box">
-            <div class="k">🏆 已入手</div>
-            <div class="v" id="stat-bought">0 件</div>
-            <div class="subv">戰利品清單</div>
-          </div>
-          <div class="loot-stat-box">
-            <div class="k">💰 已花台幣</div>
-            <div class="v" id="stat-spent-twd" style="color:var(--vault-gold);">NT$0</div>
-            <div class="subv">個人總計</div>
-          </div>
-        </div>
-
-        <div class="loot-form" id="loot-form-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;">
-            <strong id="loot-form-title" style="color:var(--vault-gold); font-size:16.5px;">✨ 登記今日美食／展場紀念品／園區花費</strong>
-            <button id="cancel-edit-btn" class="sdv-btn sdv-btn-sm" style="display:none;" onclick="cancelEditLoot()">取消編輯</button>
-          </div>
-
-          <div class="status-toggle-group">
-            <button type="button" id="btn-status-planned" class="status-choice-btn active-planned" onclick="setFormLootStatus('planned')">📝 預計要買</button>
-            <button type="button" id="btn-status-bought" class="status-choice-btn" onclick="setFormLootStatus('bought')">✅ 已買入手</button>
-          </div>
-
-          <div>
-            <label class="field-label" for="loot-name-input">🎁 項目名稱 *</label>
-            <input type="text" id="loot-name-input" class="sdv-input" placeholder="例：新北投拉麵、百鬼夜行限定周邊、兒樂晚餐..." />
-          </div>
-
-          <div class="form-2col">
-            <div>
-              <label class="field-label" for="loot-shop-input">📍 地點 / 備註</label>
-              <input type="text" id="loot-shop-input" class="sdv-input" placeholder="例：新北投、展場商店、兒童新樂園" />
-            </div>
-            <div>
-              <label class="field-label" for="loot-price-input">💵 金額（台幣 NT$）</label>
-              <input type="number" min="0" step="10" id="loot-price-input" class="sdv-input" placeholder="選填，如 350" />
-            </div>
-          </div>
-
-          <div style="margin-top:9px;">
-            <label class="field-label" for="loot-qty-input">🔢 數量</label>
-            <input type="number" min="1" max="99" id="loot-qty-input" class="sdv-input" value="1" />
-          </div>
-
-          <button id="loot-submit-btn" class="sdv-btn sdv-btn-gold" style="width:100%; margin-top:11px; padding:10px; font-size:16.5px;" onclick="submitLootForm()">🧰 放入寶箱</button>
-        </div>
-
-        <div class="filter-pills" id="loot-filter-pills"></div>
-        <div id="loot-list-container"></div>
-
-        <details class="sdv-details sdv-subpanel" style="margin-top:14px;" open>
-          <summary id="team-loot-summary">👀 全隊 3 人戰利品與花費總覽</summary>
-          <div id="family-loot-overview" style="margin-top:9px;"></div>
-        </details>
-      </div>
-    </section>
-
-    <!-- =======================================================================
-         VIEW 4: DATA / 1-DAY MISSION TIMELINE (一日任務行程表)
+         VIEW 3: DATA / 1-DAY MISSION TIMELINE (一日任務行程表)
          ======================================================================= -->
     <section id="view-quest" class="view-section">
       <div class="sdv-box">
@@ -240,12 +167,12 @@
     </section>
 
     <!-- =======================================================================
-         VIEW 5: OVERSEER COMMAND CENTER (👑 領隊晏廷總覽)
+         VIEW 4: OVERSEER COMMAND CENTER (👑 領隊晏廷總覽)
          ======================================================================= -->
     <section id="view-captain" class="view-section">
       <div class="sdv-box captain-box">
         <h2 class="section-title" style="color:var(--vault-gold); border-bottom-color:rgba(245,202,60,0.45);">
-          <span>👑 OVERSEER 領隊點名終端機</span>
+          <span>👑 領隊點名終端機</span>
           <button class="sdv-btn sdv-btn-gold sdv-btn-sm" onclick="copyCaptainReminder()">📋 複製集合提醒給 LINE</button>
         </h2>
         <div id="captain-dashboard-content"></div>
@@ -254,7 +181,7 @@
 
   </main>
 
-  <!-- Bottom Pip-Boy 5-Slot Hotbar -->
+  <!-- Bottom Pip-Boy 4-Slot Hotbar (已移除寶箱) -->
   <nav class="bottom-nav">
     <div class="hotbar-inner">
       <button class="nav-tab active" data-tab="party" onclick="switchTab('party')">
@@ -265,16 +192,12 @@
         <span class="slot-num">2</span>
         <span class="icon">🎒</span><span>裝備</span>
       </button>
-      <button class="nav-tab" data-tab="loot" onclick="switchTab('loot')">
-        <span class="slot-num">3</span>
-        <span class="icon">🧰</span><span>寶箱</span>
-      </button>
       <button class="nav-tab" data-tab="quest" onclick="switchTab('quest')">
-        <span class="slot-num">4</span>
+        <span class="slot-num">3</span>
         <span class="icon">📅</span><span>行程</span>
       </button>
       <button class="nav-tab" data-tab="tavern" onclick="switchTab('tavern')">
-        <span class="slot-num">5</span>
+        <span class="slot-num">4</span>
         <span class="icon">☢️</span><span>大廳</span>
       </button>
     </div>
@@ -303,9 +226,6 @@
     let currentMemberId = localStorage.getItem(STORAGE_PREFIX + "_member") || DEFAULT_MEMBER_ID;
     if (!MEMBERS.some(m => m.id === currentMemberId)) currentMemberId = DEFAULT_MEMBER_ID;
     let currentTab = "party";
-    let lootFilter = "all";
-    let formLootStatus = "planned";
-    let editingLootId = null;
     let db = null;
     let isFirebaseConnected = false;
 
@@ -323,8 +243,7 @@
     function normalizeMemberState(raw) {
       const hasChecklist = raw && raw.checklist !== undefined;
       return {
-        checklist: hasChecklist ? normalizeArray(raw.checklist, []) : JSON.parse(JSON.stringify(DEFAULT_CHECKLIST)),
-        loot: raw && raw.loot ? normalizeArray(raw.loot, []) : []
+        checklist: hasChecklist ? normalizeArray(raw.checklist, []) : JSON.parse(JSON.stringify(DEFAULT_CHECKLIST))
       };
     }
 
@@ -379,7 +298,7 @@
       if (!hasConfig || typeof firebase === "undefined") {
         badge.className = "sync-pill sync-local";
         badge.textContent = "● 本機終端";
-        detail.innerHTML = `目前為 <b>Pip-Boy 單機離線模式</b>（3 人裝備勾選與台幣花費寶箱保存在本機；若填入 Firebase 設定即可跨手機即時同步大廳走動與裝備狀態）。`;
+        detail.innerHTML = `目前為 <b>Pip-Boy 單機離線模式</b>（3 人裝備勾選保存在本機；若填入 Firebase 設定即可跨手機即時同步大廳走動與裝備狀態）。`;
         return;
       }
 
@@ -395,7 +314,7 @@
             isFirebaseConnected = true;
             badge.className = "sync-pill sync-online";
             badge.textContent = "● 訊號同步";
-            detail.innerHTML = `✅ 已連線至 VAULT-TEC 雲端中繼站！${MEMBERS.length} 位隊員的<b>3D 大廳走動</b>、<b>上線狀態</b>、<b>裝備勾選</b>與<b>花費寶箱</b>皆即時同步。`;
+            detail.innerHTML = `✅ 已連線至 VAULT-TEC 雲端中繼站！${MEMBERS.length} 位隊員的<b>3D 大廳走動</b>、<b>上線狀態</b>與<b>裝備勾選</b>皆即時同步。`;
             registerPresence(currentMemberId);
           } else {
             isFirebaseConnected = false;
@@ -454,7 +373,6 @@
     function selectMember(id) {
       currentMemberId = id;
       localStorage.setItem(STORAGE_PREFIX + "_member", id);
-      cancelEditLoot();
       registerPresence(id);
       if (window.TavernEngine) window.TavernEngine.setCurrentMember(id);
       if (currentTab === "captain" && !getMember(id).isCaptain) switchTab("party");
@@ -480,7 +398,7 @@
         `<div class="sdv-card" style="margin-bottom:8px;">
           <b>📋 任務路線：</b>${CFG.tripSubtitle}<br/>
           <b>👥 出勤小隊：</b>${MEMBERS.map(x => x.name).join("、")}（共 ${MEMBERS.length} 人）<br/>
-          <div style="margin-top:6px; color:var(--ink-muted);">目前操作員：<b>${m.name}</b>。11:00 新北投吃飯，一路玩到 21:00 結束！</div>
+          <div style="margin-top:6px; color:var(--ink-muted);">目前操作員：<b>${m.name}</b>。11:00 新北投吃飯，兒童新樂園憑家庭日手環一路玩到 21:00！</div>
         </div>`,
         `<button class="sdv-btn sdv-btn-gold" onclick="closeTavernDialog(); switchTab('quest')">📅 開啟一日時間軸</button>
          <button class="sdv-btn sdv-btn-green" onclick="closeTavernDialog(); switchTab('party')">🧑‍🚀 查看隊員檔案</button>
@@ -493,7 +411,7 @@
         "<span>📡 未來荒土探索頻道</span>",
         `<div class="sdv-card">
           <b>✨ 下一次三人出遊預留傳送門</b><br/><br/>
-          這座避難所大廳隨時可以掛載下一趟新任務！無論是宜蘭溫泉、九份山城、台中美食或下一個特展，只要改 <code>trip-data.js</code> 就能秒切新副本！
+          這座廢土避難所大廳隨時可以掛載下一趟新任務！無論是宜蘭溫泉、九份山城、台中美食或下一個特展，只要改 <code>trip-data.js</code> 就能秒切新副本！
         </div>`,
         `<button class="sdv-btn sdv-btn-blue" onclick="closeTavernDialog()">收到，待機中！</button>`
       );
@@ -510,8 +428,8 @@
         `<div class="sdv-card">
           <div>🟢 目前避難所上線隊員：<b>${onlineCount} / ${MEMBERS.length} 人</b></div>
           <div style="margin-top:6px;">🍜 <b>11:00</b> 新北投吃飯 ➔ <b>百鬼夜行展</b></div>
-          <div style="margin-top:4px;">🎡 <b>15:00</b> 兒童新樂園家庭日 ➔ <b>16:00</b> 預定晚餐</div>
-          <div style="margin-top:4px;">🎢 <b>18:30 - 21:00</b> 遊樂設備正式開玩！</div>
+          <div style="margin-top:4px;">🎡 <b>15:00</b> 兒童新樂園家庭日（領取手環）➔ <b>16:00</b> 預定晚餐</div>
+          <div style="margin-top:4px;">🎢 <b>18:30 - 21:00</b> 憑手環暢玩遊樂設備！</div>
         </div>`,
         `${capBtn}
          <button class="sdv-btn sdv-btn-green" onclick="closeTavernDialog(); switchTab('quest')">📅 看詳細行程</button>
@@ -522,10 +440,10 @@
     window.openTavernBarDialog = function () {
       const m = getMember(currentMemberId);
       openTavernDialog(
-        "<span>🥤 核子可樂補給吧檯</span>",
+        "<span>🥤 核子可樂廢土補給吧檯</span>",
         `<div class="sdv-card">
-          「歡迎來到避難所吧檯，<b>${m.name}</b>！來一瓶冰鎮核子可樂（Rad 0，HP +50）吧 🥤<br/><br/>
-          右上方閃爍黃光的巨型齒輪門就是 <b>新北投 × 兒童新樂園一日任務出口</b>，點擊即可直接查看時間軸！」
+          「歡迎來到廢土避難所吧檯，<b>${m.name}</b>！來一瓶冰鎮核子可樂（Rad 0，HP +50）補充戰力吧 🥤<br/><br/>
+          右上方巨型鋼鐵齒輪大門就是 <b>新北投 × 兒童新樂園一日任務出口</b>，點一下就能看完整時間軸！」
         </div>`,
         `<button class="sdv-btn sdv-btn-gold" onclick="closeTavernDialog(); TavernEngine.walkToPortal('portal-osaka')">🚶 走到任務齒輪大門</button>
          <button class="sdv-btn" onclick="closeTavernDialog()">乾杯！</button>`
@@ -542,11 +460,8 @@
       document.getElementById("hud-name").textContent = m.name;
       const list = st.checklist || [];
       const doneCount = list.filter(i => i.done).length;
-      const spentTwd = (st.loot || [])
-        .filter(i => i.status === "bought")
-        .reduce((s, i) => s + ((Number(i.priceTwd) || 0) * (Number(i.qty) || 1)), 0);
       const rolePrefix = m.role ? `${m.role} ｜ ` : "";
-      document.getElementById("hud-subtitle").textContent = `${rolePrefix}裝備 ${doneCount}/${list.length} ｜ 花費 NT$${spentTwd.toLocaleString()}`;
+      document.getElementById("hud-subtitle").textContent = `${rolePrefix}一日裝備 ${doneCount}/${list.length} ｜ 新北投 × 兒樂`;
 
       document.getElementById("captain-hud-btn").classList.toggle("visible", !!m.isCaptain);
     }
@@ -597,17 +512,12 @@
       const doneCount = checklist.filter(i => i.done).length;
       const packPct = checklist.length ? Math.round((doneCount / checklist.length) * 100) : 0;
 
-      const loot = activeSt.loot || [];
-      const boughtItems = loot.filter(i => i.status === "bought");
-      const plannedItems = loot.filter(i => i.status !== "bought");
-      const spentTwd = boughtItems.reduce((s, i) => s + ((Number(i.priceTwd) || 0) * (Number(i.qty) || 1)), 0);
-
       const captainBanner = activeM.isCaptain
         ? `
           <div class="sdv-card" style="border-color:var(--vault-gold); background:rgba(245,202,60,0.12); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
             <div>
-              <strong style="color:var(--vault-gold); font-size:16.5px;">👑 OVERSEER 領隊終端已解鎖</strong>
-              <div style="font-size:14px; color:#dcefd9;">一鍵檢查晏廷、下巴、德豪 3 人裝備帶齊沒，並統計今日總花費！</div>
+              <strong style="color:var(--vault-gold); font-size:16.5px;">👑 領隊點名終端已解鎖</strong>
+              <div style="font-size:14px; color:#dcefd9;">一鍵檢查晏廷、下巴、德豪 3 人出門裝備與手環／票券帶齊沒！</div>
             </div>
             <button class="sdv-btn sdv-btn-gold" onclick="switchTab('captain')">👑 開啟領隊總覽</button>
           </div>
@@ -635,11 +545,7 @@
                 </span>
               </div>
 
-              ${activeM.special ? `<div class="special-bar">S.P.E.C.I.A.L. // ${activeM.special}</div>` : ''}
-
               ${activeM.quote ? `<div class="dialogue-speech">${activeM.quote}</div>` : ''}
-
-              ${activeM.gearNote ? `<div class="sdv-subpanel" style="font-size:14.5px; color:#d0ecff;">🧭 <b>小隊定位：</b>${activeM.gearNote}</div>` : ''}
             </div>
           </div>
 
@@ -649,12 +555,6 @@
               <div class="st-val">${doneCount} / ${checklist.length} 項</div>
               <div class="sdv-bar-wrap"><div class="sdv-bar-fill" style="width:${packPct}%"></div></div>
               <div class="st-sub">點此勾選裝備 ➔</div>
-            </div>
-
-            <div class="profile-stat-card" onclick="switchTab('loot')">
-              <div class="st-head"><span>🧰 美食＆戰利品</span><span>${loot.length} 筆</span></div>
-              <div class="st-val" style="color:var(--vault-gold);">NT$${spentTwd.toLocaleString()}</div>
-              <div class="st-sub">已買 ${boughtItems.length} ／ 預計 ${plannedItems.length} ➔</div>
             </div>
 
             <div class="profile-stat-card" onclick="switchTab('quest')">
@@ -722,216 +622,8 @@
       renderAll();
     }
 
-    function setFormLootStatus(status) {
-      formLootStatus = status;
-      document.getElementById("btn-status-planned").className = "status-choice-btn" + (status === "planned" ? " active-planned" : "");
-      document.getElementById("btn-status-bought").className = "status-choice-btn" + (status === "bought" ? " active-bought" : "");
-    }
-
-    function submitLootForm() {
-      const nameEl = document.getElementById("loot-name-input");
-      const shopEl = document.getElementById("loot-shop-input");
-      const priceEl = document.getElementById("loot-price-input");
-      const qtyEl = document.getElementById("loot-qty-input");
-
-      const name = nameEl.value.trim();
-      if (!name) {
-        showToast("⚠️ 請輸入項目名稱！");
-        nameEl.focus();
-        return;
-      }
-
-      const priceVal = priceEl.value !== "" && Number.isFinite(Number(priceEl.value)) ? Math.max(0, Math.round(Number(priceEl.value))) : null;
-      const qtyVal = Math.max(1, parseInt(qtyEl.value, 10) || 1);
-      const list = partyState[currentMemberId].loot;
-
-      if (editingLootId) {
-        const idx = list.findIndex(item => item.id === editingLootId);
-        if (idx !== -1) {
-          list[idx] = { ...list[idx], name, status: formLootStatus, shop: shopEl.value.trim(), priceTwd: priceVal, qty: qtyVal };
-        }
-        showToast(`✨ 已更新寶箱項目「${name}」`);
-        cancelEditLoot();
-      } else {
-        list.unshift({
-          id: "loot_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-          name,
-          status: formLootStatus,
-          shop: shopEl.value.trim(),
-          priceTwd: priceVal,
-          qty: qtyVal,
-          createdAt: new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false })
-        });
-        showToast(formLootStatus === "bought" ? `🎉 已入手「${name}」！` : `📝 已加入預計清單「${name}」`);
-        clearLootFormFields();
-      }
-
-      syncMemberToCloud(currentMemberId);
-      renderAll();
-    }
-
-    function clearLootFormFields() {
-      document.getElementById("loot-name-input").value = "";
-      document.getElementById("loot-shop-input").value = "";
-      document.getElementById("loot-price-input").value = "";
-      document.getElementById("loot-qty-input").value = "1";
-    }
-
-    function startEditLoot(lootId) {
-      const item = partyState[currentMemberId].loot.find(x => x.id === lootId);
-      if (!item) return;
-      editingLootId = lootId;
-      setFormLootStatus(item.status || "planned");
-      document.getElementById("loot-name-input").value = item.name || "";
-      document.getElementById("loot-shop-input").value = item.shop || "";
-      document.getElementById("loot-price-input").value = item.priceTwd !== null && item.priceTwd !== undefined ? item.priceTwd : "";
-      document.getElementById("loot-qty-input").value = item.qty || 1;
-      document.getElementById("loot-form-title").textContent = `✏️ 編輯項目：${item.name}`;
-      document.getElementById("loot-submit-btn").textContent = "💾 儲存修改";
-      document.getElementById("cancel-edit-btn").style.display = "inline-flex";
-      document.getElementById("loot-form-box").scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-
-    function cancelEditLoot() {
-      editingLootId = null;
-      clearLootFormFields();
-      setFormLootStatus("planned");
-      document.getElementById("loot-form-title").textContent = "✨ 登記今日美食／展場紀念品／園區花費";
-      document.getElementById("loot-submit-btn").textContent = "🧰 放入寶箱";
-      document.getElementById("cancel-edit-btn").style.display = "none";
-    }
-
-    function toggleLootStatus(lootId) {
-      const item = partyState[currentMemberId].loot.find(x => x.id === lootId);
-      if (!item) return;
-      item.status = item.status === "bought" ? "planned" : "bought";
-      syncMemberToCloud(currentMemberId);
-      renderAll();
-      showToast(item.status === "bought" ? `🎉 戰利品入手：${item.name}！` : `📝 移回預計清單：${item.name}`);
-    }
-
-    function deleteLoot(lootId) {
-      const list = partyState[currentMemberId].loot;
-      const idx = list.findIndex(x => x.id === lootId);
-      if (idx === -1) return;
-      if (editingLootId === lootId) cancelEditLoot();
-      list.splice(idx, 1);
-      syncMemberToCloud(currentMemberId);
-      renderAll();
-      showToast("🗑️ 已從寶箱移除");
-    }
-
-    function setLootFilter(f) {
-      lootFilter = f;
-      renderLoot();
-    }
-
-    function renderLoot() {
-      const m = getMember(currentMemberId);
-      const list = partyState[m.id].loot || [];
-
-      document.getElementById("loot-owner-name").textContent = m.name;
-      document.getElementById("loot-count-badge").textContent = `${list.length} 件`;
-
-      const plannedItems = list.filter(i => i.status !== "bought");
-      const boughtItems = list.filter(i => i.status === "bought");
-      const plannedTwd = plannedItems.reduce((s, i) => s + ((Number(i.priceTwd) || 0) * (Number(i.qty) || 1)), 0);
-      const boughtTwd = boughtItems.reduce((s, i) => s + ((Number(i.priceTwd) || 0) * (Number(i.qty) || 1)), 0);
-
-      document.getElementById("stat-planned").textContent = `${plannedItems.length} 件`;
-      document.getElementById("stat-planned-twd").textContent = plannedTwd > 0 ? `預算 NT$${plannedTwd.toLocaleString()}` : "未填金額";
-      document.getElementById("stat-bought").textContent = `${boughtItems.length} 件`;
-      document.getElementById("stat-spent-twd").textContent = `NT$${boughtTwd.toLocaleString()}`;
-
-      const filters = [
-        { key: "all", label: `全部 (${list.length})` },
-        { key: "planned", label: `📝 預計要買 (${plannedItems.length})` },
-        { key: "bought", label: `🏆 已買入手 (${boughtItems.length})` }
-      ];
-      document.getElementById("loot-filter-pills").innerHTML = filters.map(f =>
-        `<button class="filter-pill ${lootFilter === f.key ? 'active' : ''}" onclick="setLootFilter('${f.key}')">${f.label}</button>`
-      ).join("");
-
-      const filtered = list.filter(i => {
-        if (lootFilter === "planned") return i.status !== "bought";
-        if (lootFilter === "bought") return i.status === "bought";
-        return true;
-      });
-
-      const container = document.getElementById("loot-list-container");
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="sdv-card" style="text-align:center; padding:18px; color:var(--ink-muted);">
-            <div style="font-size:28px; margin-bottom:4px;">🧰</div>
-            <div style="font-size:16.5px; font-weight:bold; color:var(--pip-green);">補給寶箱目前空空的！</div>
-            <div style="font-size:14.5px; margin-top:4px;">可以把新北投想吃的美食、百鬼夜行周邊或兒童新樂園花費記在這裡喔！</div>
-          </div>
-        `;
-      } else {
-        container.innerHTML = filtered.map(item => {
-          const isBought = item.status === "bought";
-          const qty = Number(item.qty) || 1;
-          const totalTwd = item.priceTwd !== null && item.priceTwd !== undefined && item.priceTwd !== "" ? Number(item.priceTwd) * qty : null;
-          return `
-            <div class="loot-item ${isBought ? 'bought' : 'planned'}">
-              <div class="loot-item-top">
-                <div class="loot-title">
-                  ${isBought ? '🏆' : '📝'} ${escapeHtml(item.name)}
-                  ${qty > 1 ? `<span class="wood-badge" style="margin-left:4px;">×${qty}</span>` : ''}
-                </div>
-                <span class="mini-tag" style="${isBought ? 'background:rgba(16,94,46,0.85); color:#9effc2;' : 'background:rgba(245,202,60,0.18); border-color:var(--vault-gold); color:var(--vault-gold);'}">
-                  ${isBought ? '✅ 已買' : '⏳ 預計'}
-                </span>
-              </div>
-              <div class="loot-meta-tags">
-                ${item.shop ? `<span class="mini-tag shop">📍 ${escapeHtml(item.shop)}</span>` : ''}
-                ${totalTwd !== null ? `<span class="mini-tag price">💵 NT$${totalTwd.toLocaleString()}</span>` : ''}
-              </div>
-              <div class="loot-actions">
-                <button class="sdv-btn sdv-btn-sm ${isBought ? '' : 'sdv-btn-green'}" onclick="toggleLootStatus('${item.id}')">
-                  ${isBought ? '↩️ 改回預計' : '✅ 標記已入手！'}
-                </button>
-                <div style="display:flex; gap:6px;">
-                  <button class="icon-action-btn" onclick="startEditLoot('${item.id}')">✏️ 編輯</button>
-                  <button class="icon-action-btn" onclick="deleteLoot('${item.id}')">✕ 刪除</button>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      const famEl = document.getElementById("family-loot-overview");
-      let teamTotal = 0;
-      const famBlocks = MEMBERS.map(mem => {
-        const items = partyState[mem.id].loot || [];
-        const memSpent = items.filter(i => i.status === "bought").reduce((s, i) => s + ((Number(i.priceTwd) || 0) * (Number(i.qty) || 1)), 0);
-        teamTotal += memSpent;
-        if (items.length === 0) return "";
-        return `
-          <div class="sdv-card" style="padding:10px; margin-bottom:8px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
-              <div style="display:flex; align-items:center; gap:8px;">
-                <img class="fw-mini-avatar" src="${mem.avatar}" alt="${mem.name}" />
-                <strong style="color:var(--vault-gold); font-size:16px;">${mem.name}</strong>
-              </div>
-              <span style="font-size:14px; color:var(--pip-green); font-weight:bold;">已花 NT$${memSpent.toLocaleString()}</span>
-            </div>
-            <div>
-              ${items.map(it => `<span class="mini-tag" style="display:inline-block; margin:2px 4px 3px 0;">${it.status === 'bought' ? '✅' : '📝'} ${escapeHtml(it.name)}${(it.qty || 1) > 1 ? '×' + it.qty : ''}</span>`).join("")}
-            </div>
-          </div>
-        `;
-      }).filter(Boolean);
-
-      document.getElementById("team-loot-summary").textContent = `👀 全隊 ${MEMBERS.length} 人戰利品與花費總覽（合計 NT$${teamTotal.toLocaleString()}）`;
-      famEl.innerHTML = famBlocks.length > 0
-        ? famBlocks.join("")
-        : `<div style="font-size:14.5px; color:var(--ink-muted); padding:6px;">全隊目前尚未登記任何花費或紀念品項目。</div>`;
-    }
-
     function buildCaptainReportData() {
-      let totalTasks = 0, totalDone = 0, totalSpentTwd = 0;
+      let totalTasks = 0, totalDone = 0;
       const alerts = [];
       const memberReports = [];
 
@@ -945,12 +637,6 @@
         totalTasks += list.length;
         totalDone += done;
 
-        const loot = st.loot || [];
-        const bought = loot.filter(i => i.status === "bought");
-        const planned = loot.filter(i => i.status !== "bought");
-        const spentTwd = bought.reduce((s, i) => s + ((Number(i.priceTwd) || 0) * (Number(i.qty) || 1)), 0);
-        totalSpentTwd += spentTwd;
-
         const issues = [];
         if (missingCritical.length > 0) {
           issues.push(`必帶未勾：${missingCritical.map(i => i.text.split("（")[0]).join("、")}`);
@@ -963,9 +649,6 @@
           total: list.length,
           pct: list.length ? Math.round((done / list.length) * 100) : 100,
           missingItems,
-          boughtCount: bought.length,
-          plannedCount: planned.length,
-          spentTwd,
           issues
         });
       });
@@ -974,7 +657,6 @@
         overallPackPct: totalTasks ? Math.round((totalDone / totalTasks) * 100) : 0,
         totalDone,
         totalTasks,
-        totalSpentTwd,
         alerts,
         memberReports
       };
@@ -990,7 +672,7 @@
           <div class="sdv-card" style="text-align:center; padding:22px;">
             <div style="font-size:32px;">🔒</div>
             <strong style="font-size:18px; color:var(--vault-gold);">此終端機為領隊（${cap.name}）專用</strong>
-            <div style="margin-top:6px; color:var(--ink-muted);">切換回領隊即可檢視全隊裝備整備與花費總覽。</div>
+            <div style="margin-top:6px; color:var(--ink-muted);">切換回領隊即可檢視全隊裝備整備總覽。</div>
             <button class="sdv-btn sdv-btn-gold" style="margin-top:12px;" onclick="selectMember('${cap.id}')">👑 切換為${cap.name}</button>
           </div>
         `;
@@ -1020,11 +702,6 @@
             <div class="v">${r.overallPackPct}%</div>
             <div class="subv">${r.totalDone} / ${r.totalTasks} 項</div>
           </div>
-          <div class="loot-stat-box">
-            <div class="k">💰 全隊總花費</div>
-            <div class="v" style="color:var(--vault-gold);">NT$${r.totalSpentTwd.toLocaleString()}</div>
-            <div class="subv">台幣統計</div>
-          </div>
         </div>
       `;
 
@@ -1046,10 +723,9 @@
                 <div>
                   <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                     <strong style="font-size:17.5px; color:var(--vault-gold);">${m.name}</strong>
-                    ${m.role ? `<span class="role-tag" style="font-size:12px;">${m.role}</span>` : ''}
                     <span class="presence-pill ${online ? 'online' : 'offline'}" style="margin-top:0;"><span class="presence-dot"></span>${online ? '上線' : '待機'}</span>
                   </div>
-                  <div style="font-size:13px; color:var(--ink-muted);">🎒 裝備 ${rep.done}/${rep.total} (${rep.pct}%) ｜ 💵 已花 NT$${rep.spentTwd.toLocaleString()}</div>
+                  <div style="font-size:13px; color:var(--ink-muted);">🎒 裝備 ${rep.done}/${rep.total} (${rep.pct}%)</div>
                 </div>
               </div>
               <button class="sdv-btn sdv-btn-sm" onclick="selectMember('${m.id}'); switchTab('bag')">🔍 檢視裝備</button>
@@ -1067,12 +743,12 @@
       const r = buildCaptainReportData();
       let lines = [
         `☢️【${CFG.tripTitle}・領隊集合點名】`,
-        `📍 11:00 新北投吃飯 ➔ 百鬼夜行展 ➔ 15:00 兒童新樂園家庭日 ➔ 16:00 預定晚餐 ➔ 18:30 遊樂設施開玩 ➔ 21:00 結束`,
+        `📍 11:00 新北投吃飯 ➔ 百鬼夜行展 ➔ 15:00 兒童新樂園家庭日（手環）➔ 16:00 預定晚餐 ➔ 18:30 遊樂設施開玩 ➔ 21:00 結束`,
         `🎒 全隊裝備準備進度：${r.overallPackPct}%（${r.totalDone}/${r.totalTasks}）`,
         ``
       ];
       if (r.alerts.length === 0) {
-        lines.push(`✅ 全員必帶裝備（悠遊卡／行動電源／票券證件／錢包）皆已備妥！`);
+        lines.push(`✅ 全員必帶裝備（悠遊卡／行動電源／展票與手環／錢包）皆已備妥！`);
       } else {
         lines.push(`⚠️ 出門前記得檢查必帶裝備：`);
         r.alerts.forEach(a => lines.push(`• ${a.member.name}：${a.issues.join("；")}`));
@@ -1125,7 +801,6 @@
       renderTavernStrip();
       renderParty();
       renderChecklist();
-      renderLoot();
       renderQuest();
       renderCaptainDashboard();
       if (window.TavernEngine) window.TavernEngine.refreshTags();
@@ -1167,9 +842,6 @@
 
     document.getElementById("new-item-input").addEventListener("keypress", e => {
       if (e.key === "Enter") addTodoItem();
-    });
-    document.getElementById("loot-name-input").addEventListener("keypress", e => {
-      if (e.key === "Enter") submitLootForm();
     });
 
     initDefaultState();

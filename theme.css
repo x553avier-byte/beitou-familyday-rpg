@@ -725,7 +725,7 @@ body {
   margin-bottom: 12px;
 }
 @media (min-width: 520px) {
-  .profile-detail-grid { grid-template-columns: repeat(3, 1fr); }
+  .profile-detail-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 .profile-stat-card {
@@ -911,7 +911,7 @@ body {
 
 .loot-stats-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
   margin-bottom: 12px;
 }
@@ -1138,7 +1138,7 @@ body {
   max-width: 720px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 6px;
 }
 .nav-tab {

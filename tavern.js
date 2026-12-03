@@ -657,24 +657,49 @@
           loaded.repeat.set(opts.repeatX || 1, opts.repeatY || 1);
         }
         mat.map = loaded;
+        if (opts.bump) {
+          mat.bumpMap = loaded;
+          mat.bumpScale = opts.bumpScale || 0.04;
+        }
         mat.needsUpdate = true;
       });
     }
 
-    // 共用廢土工業材質
-    const steelDark = new THREE.MeshStandardMaterial({ color: 0x24211c, roughness: 0.72, metalness: 0.56 });
-    const steelMid = new THREE.MeshStandardMaterial({ color: 0x454038, roughness: 0.68, metalness: 0.48 });
-    const concreteMat = new THREE.MeshStandardMaterial({ color: 0x3f3b32, roughness: 0.94, metalness: 0.08 });
-    const yellowMat = new THREE.MeshStandardMaterial({ color: 0xc9961c, emissive: 0x261900, roughness: 0.54, metalness: 0.4 });
-    const rustMat = new THREE.MeshStandardMaterial({ color: 0x7a3e20, roughness: 0.86, metalness: 0.34 });
-    const toolRedMat = new THREE.MeshStandardMaterial({ color: 0x99261d, roughness: 0.58, metalness: 0.36 });
-    const armorOliveMat = new THREE.MeshStandardMaterial({ color: 0x6c6e58, roughness: 0.5, metalness: 0.58 });
-    const armorSteelMat = new THREE.MeshStandardMaterial({ color: 0x56544e, roughness: 0.46, metalness: 0.68 });
-    const tireMat = new THREE.MeshStandardMaterial({ color: 0x191817, roughness: 0.92, metalness: 0.05 });
-    const gasGreenMat = new THREE.MeshStandardMaterial({ color: 0x3b5235, roughness: 0.62, metalness: 0.44 });
+    // 共用全貼圖廢土工業材質（全數綁定 Banana 高解析紋理＋bumpMap 凹凸立體質感，徹底消除純色方塊！）
+    const steelDark = new THREE.MeshStandardMaterial({ color: 0xbcb7ae, roughness: 0.68, metalness: 0.56 });
+    loadBananaTex("textures/rusted_steel.jpg", steelDark, { bump: true, bumpScale: 0.045 });
+
+    const steelMid = new THREE.MeshStandardMaterial({ color: 0xe6e0d6, roughness: 0.64, metalness: 0.48 });
+    loadBananaTex("textures/rusted_steel.jpg", steelMid, { bump: true, bumpScale: 0.04 });
+
+    const concreteMat = new THREE.MeshStandardMaterial({ color: 0xe2ddd2, roughness: 0.92, metalness: 0.08 });
+    loadBananaTex("textures/bunker_concrete.jpg", concreteMat, { repeatX: 2, repeatY: 1, mirrored: true, bump: true, bumpScale: 0.05 });
+
+    const yellowMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x1a1100, roughness: 0.56, metalness: 0.36 });
+    loadBananaTex("textures/yellow_industrial.jpg", yellowMat, { bump: true, bumpScale: 0.045 });
+
+    const rustMat = new THREE.MeshStandardMaterial({ color: 0xdfd0c5, roughness: 0.84, metalness: 0.36 });
+    loadBananaTex("textures/corrugated_rust.jpg", rustMat, { bump: true, bumpScale: 0.05 });
+
+    const toolRedMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.56, metalness: 0.36 });
+    loadBananaTex("textures/red_enamel.jpg", toolRedMat, { bump: true, bumpScale: 0.04 });
+
+    const redChestFrontMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.54, metalness: 0.36 });
+    loadBananaTex("textures/red_toolchest.jpg", redChestFrontMat, { bump: true, bumpScale: 0.045 });
+
+    const armorOliveMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.52, metalness: 0.54 });
+    loadBananaTex("textures/armor_olive.jpg", armorOliveMat, { bump: true, bumpScale: 0.045 });
+
+    const armorSteelMat = new THREE.MeshStandardMaterial({ color: 0xf2eee6, roughness: 0.46, metalness: 0.64 });
+    loadBananaTex("textures/rusted_steel.jpg", armorSteelMat, { bump: true, bumpScale: 0.045 });
+
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x22201e, roughness: 0.92, metalness: 0.08 });
+    const gasGreenMat = new THREE.MeshStandardMaterial({ color: 0xa6c4a0, roughness: 0.58, metalness: 0.42 });
+    loadBananaTex("textures/armor_olive.jpg", gasGreenMat, { bump: true, bumpScale: 0.03 });
+
     const haloTex = createWarmHaloTexture();
-    const barrelTex = createBarrelTexture();
-    const barrelMat = new THREE.MeshStandardMaterial({ map: barrelTex, roughness: 0.84 });
+    const barrelMat = new THREE.MeshStandardMaterial({ map: createBarrelTexture(), color: 0xffffff, roughness: 0.76, metalness: 0.38 });
+    loadBananaTex("textures/hazard_barrel.jpg", barrelMat, { bump: true, bumpScale: 0.045 });
 
     // -------------------------------------------------------------------------
     // 1. 廢土車庫整體水泥地坪（Banana AI textures/garage_floor.jpg）＋檢修地溝＋地板黑電纜
@@ -684,20 +709,16 @@
       roughness: 0.86,
       metalness: 0.14
     });
-    loadBananaTex("textures/garage_floor.jpg", floorMat, { repeatX: 2, repeatY: 2, mirrored: true });
+    loadBananaTex("textures/garage_floor.jpg", floorMat, { repeatX: 2, repeatY: 2, mirrored: true, bump: true, bumpScale: 0.035 });
     floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(38, 26), floorMat);
     floorMesh.rotation.x = -Math.PI / 2;
     floorMesh.position.set(0, 0, 0.2);
     scene.add(floorMesh);
 
-    // 凹陷生鏽鐵網檢修地溝（橫向貫穿機庫中北段，完全走得出工業車間味）
-    const grateTex = createFloorGrateTexture();
-    grateTex.wrapS = THREE.RepeatWrapping;
-    grateTex.repeat.set(3, 1);
-    const floorGrate = new THREE.Mesh(
-      new THREE.PlaneGeometry(14.5, 1.45),
-      new THREE.MeshStandardMaterial({ map: grateTex, roughness: 0.72, metalness: 0.55 })
-    );
+    // 凹陷生鏽鐵網檢修地溝（真實鏽蝕金屬格柵貼圖 textures/floor_grate.jpg）
+    const grateMat = new THREE.MeshStandardMaterial({ map: createFloorGrateTexture(), roughness: 0.68, metalness: 0.55 });
+    loadBananaTex("textures/floor_grate.jpg", grateMat, { repeatX: 3, repeatY: 1, bump: true, bumpScale: 0.045 });
+    const floorGrate = new THREE.Mesh(new THREE.PlaneGeometry(14.5, 1.45), grateMat);
     floorGrate.rotation.x = -Math.PI / 2;
     floorGrate.position.set(-1.5, 0.015, -5.6);
     scene.add(floorGrate);
@@ -869,70 +890,101 @@
       }
     });
 
-    // 站立 3D T-60 動力裝甲本體
+    // 站立 3D T-60 動力裝甲本體（圓弧裝甲柱體＋關節護膝＋立體頭盔＋全貼圖凹凸質感，告別方塊人！）
     const paSuit = new THREE.Group();
     paSuit.position.set(0, 0.34, 0.16);
     paGroup.add(paSuit);
 
-    const holoGreenMat = new THREE.MeshBasicMaterial({ color: 0x3dff85, transparent: true, opacity: 0.46 });
-    const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.25, 0.42), armorSteelMat);
-    leftLeg.position.set(-0.34, 0.72, 0);
-    paSuit.add(leftLeg);
-    const leftBoot = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.58), steelDark);
-    leftBoot.position.set(-0.34, 0.14, 0.08);
-    paSuit.add(leftBoot);
-
-    const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.25, 0.42), armorOliveMat);
-    rightLeg.position.set(0.34, 0.72, 0);
-    paSuit.add(rightLeg);
-    const rightBoot = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.58), steelDark);
-    rightBoot.position.set(0.34, 0.14, 0.08);
-    paSuit.add(rightBoot);
-    const holoLegOverlay = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.38, 0.56), holoGreenMat);
+    const holoGreenMat = new THREE.MeshBasicMaterial({ color: 0x3dff85, transparent: true, opacity: 0.38 });
+    [-0.34, 0.34].forEach((lx, idx) => {
+      const legMat = idx === 0 ? armorSteelMat : armorOliveMat;
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.17, 0.62, 12), legMat);
+      thigh.position.set(lx, 1.05, 0);
+      paSuit.add(thigh);
+      const knee = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 8), armorSteelMat);
+      knee.position.set(lx, 0.74, 0.06);
+      paSuit.add(knee);
+      const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.21, 0.6, 12), legMat);
+      shin.position.set(lx, 0.44, 0);
+      paSuit.add(shin);
+      const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.24, 10), steelDark);
+      boot.scale.set(1.0, 1.0, 1.35);
+      boot.position.set(lx, 0.12, 0.08);
+      paSuit.add(boot);
+    });
+    // 右腿 Pip-Boy 綠色維修掃描全息外框（致敬紅火箭車庫截圖！）
+    const holoLegOverlay = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.28, 1.34, 12), holoGreenMat);
     holoLegOverlay.position.set(0.34, 0.72, 0.02);
     paSuit.add(holoLegOverlay);
 
-    const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.34, 0.52), steelDark);
+    // 圓弧裝甲腰盆＋八角切面厚重胸甲＋肩部領口環
+    const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.42, 0.36, 12), steelDark);
+    pelvis.scale.set(1.15, 1, 0.78);
     pelvis.position.set(0, 1.46, 0);
     paSuit.add(pelvis);
-    const chestMain = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.96, 0.74), armorOliveMat);
+
+    const chestMain = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.44, 0.98, 8), armorOliveMat);
+    chestMain.scale.set(1.15, 1, 0.78);
     chestMain.position.set(0, 2.08, 0.04);
     chestMain.userData = { clickType: "interactable", targetId: "power-armor-bay" };
     clickableMeshes.push(chestMain);
     paSuit.add(chestMain);
-    const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.56, 0.24), armorSteelMat);
-    chestPlate.position.set(0, 2.14, 0.42);
+
+    const chestPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 0.54, 6), armorSteelMat);
+    chestPlate.scale.set(1.12, 1, 0.45);
+    chestPlate.position.set(0, 2.15, 0.38);
     paSuit.add(chestPlate);
-    const backFusionPack = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.85, 0.42), rustMat);
+
+    const collarRing = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.09, 8, 16), armorSteelMat);
+    collarRing.rotation.x = Math.PI / 2;
+    collarRing.position.set(0, 2.56, 0.06);
+    paSuit.add(collarRing);
+
+    const backFusionPack = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.85, 8), rustMat);
+    backFusionPack.scale.set(1.1, 1, 0.65);
     backFusionPack.position.set(0, 2.16, -0.42);
     paSuit.add(backFusionPack);
 
     [-0.78, 0.78].forEach(sx => {
-      const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 8), armorOliveMat);
-      pauldron.scale.set(1.05, 0.85, 1.12);
+      const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 10), armorOliveMat);
+      pauldron.scale.set(1.08, 0.85, 1.12);
       pauldron.position.set(sx, 2.48, 0.02);
       paSuit.add(pauldron);
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.05, 0.34), armorSteelMat);
-      arm.position.set(sx * 1.04, 1.78, 0.06);
-      paSuit.add(arm);
+      const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.15, 0.56, 10), armorSteelMat);
+      upperArm.position.set(sx * 1.04, 2.02, 0.04);
+      paSuit.add(upperArm);
+      const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), steelDark);
+      elbow.position.set(sx * 1.04, 1.74, 0.06);
+      paSuit.add(elbow);
+      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.52, 10), armorOliveMat);
+      forearm.position.set(sx * 1.02, 1.48, 0.1);
+      paSuit.add(forearm);
     });
 
-    const helmet = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.58, 0.6), armorSteelMat);
-    helmet.position.set(0, 2.86, 0.06);
-    helmet.userData = { clickType: "interactable", targetId: "power-armor-bay" };
-    clickableMeshes.push(helmet);
-    paSuit.add(helmet);
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.11, 0.08), new THREE.MeshBasicMaterial({ color: 0xffe08a }));
-    visor.position.set(0, 2.92, 0.36);
+    // 圓弧穹頂 T-60 頭盔＋側面耳罩＋護目鏡細縫＋圓形呼吸濾嘴
+    const helmetDome = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 12), armorSteelMat);
+    helmetDome.scale.set(0.95, 1.02, 1.08);
+    helmetDome.position.set(0, 2.88, 0.06);
+    helmetDome.userData = { clickType: "interactable", targetId: "power-armor-bay" };
+    clickableMeshes.push(helmetDome);
+    paSuit.add(helmetDome);
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.09, 0.08), new THREE.MeshBasicMaterial({ color: 0xffe08a }));
+    visor.position.set(0, 2.91, 0.36);
     paSuit.add(visor);
-    const breather = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.18, 8), steelDark);
+    const breather = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.22, 10), steelDark);
     breather.rotation.x = Math.PI / 2;
-    breather.position.set(0, 2.74, 0.38);
+    breather.position.set(0, 2.74, 0.36);
     paSuit.add(breather);
+    [-0.31, 0.31].forEach(ex => {
+      const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.1, 10), armorOliveMat);
+      ear.rotation.z = Math.PI / 2;
+      ear.position.set(ex, 2.84, 0.06);
+      paSuit.add(ear);
+    });
 
-    // 左側：黃色 6 類比指針診斷櫃（Banana AI textures/gauge_console.jpg）
+    // 左側：黃色 6 類比指針診斷櫃（Banana AI textures/gauge_console.jpg ＋ textures/yellow_industrial.jpg）
     const gaugeMat = new THREE.MeshStandardMaterial({ map: createGaugeConsoleTexture(), roughness: 0.62 });
-    loadBananaTex("textures/gauge_console.jpg", gaugeMat);
+    loadBananaTex("textures/gauge_console.jpg", gaugeMat, { bump: true, bumpScale: 0.03 });
     const gaugeConsole = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.25, 0.82), yellowMat);
     gaugeConsole.position.set(-2.32, 0.84, 0.18);
     gaugeConsole.userData = { clickType: "interactable", targetId: "power-armor-bay" };
@@ -946,9 +998,9 @@
     gaugeTopPanel.rotation.x = -0.16;
     paGroup.add(gaugeTopPanel);
 
-    // 右側：工具洞洞板（Banana AI textures/tool_pegboard.jpg）＋紅鐵機械工具箱工作桌
+    // 右側：工具洞洞板（Banana AI textures/tool_pegboard.jpg）＋紅鐵機械工具箱（Banana AI textures/red_toolchest.jpg）
     const pegMat = new THREE.MeshStandardMaterial({ map: createPegboardTexture(), roughness: 0.85 });
-    loadBananaTex("textures/tool_pegboard.jpg", pegMat);
+    loadBananaTex("textures/tool_pegboard.jpg", pegMat, { bump: true, bumpScale: 0.035 });
     const pegBoard = new THREE.Mesh(
       new THREE.BoxGeometry(1.56, 1.56, 0.12),
       [steelDark, steelDark, steelDark, steelDark, pegMat, steelDark]
@@ -959,14 +1011,12 @@
     const sideBench = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.96, 0.85), steelMid);
     sideBench.position.set(2.38, 0.7, 0.12);
     paGroup.add(sideBench);
-    const redToolChest = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.66, 0.56), toolRedMat);
-    redToolChest.position.set(2.38, 1.5, 0.08);
+    const redToolChest = new THREE.Mesh(
+      new THREE.BoxGeometry(1.04, 0.82, 0.58),
+      [toolRedMat, toolRedMat, toolRedMat, toolRedMat, redChestFrontMat, toolRedMat]
+    );
+    redToolChest.position.set(2.38, 1.58, 0.08);
     paGroup.add(redToolChest);
-    [-0.14, 0.02, 0.18].forEach(dy => {
-      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.04, 0.06), steelDark);
-      handle.position.set(2.38, 1.5 + dy, 0.37);
-      paGroup.add(handle);
-    });
 
     // 吊架照明與 Pip-Boy 綠色全息掃描微粒
     const paLampShade = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.26, 10), steelDark);
@@ -1036,12 +1086,17 @@
       roughness: 0.58,
       metalness: 0.45
     });
-    loadBananaTex("textures/vault_door.jpg", vaultDoorFaceMat);
+    loadBananaTex("textures/vault_door.jpg", vaultDoorFaceMat, { bump: true, bumpScale: 0.04 });
     const vaultDoorFace = new THREE.Mesh(new THREE.CircleGeometry(2.06, 32), vaultDoorFaceMat);
     vaultDoorFace.position.set(0, 2.25, 0.54);
     vaultDoorFace.userData = { clickType: "interactable", targetId: "portal-osaka" };
     clickableMeshes.push(vaultDoorFace);
     vaultGroup.add(vaultDoorFace);
+
+    // 圓形厚重鋼鐵防爆門套環（消除方塊掩體接縫感！）
+    const vaultCollar = new THREE.Mesh(new THREE.TorusGeometry(2.14, 0.24, 12, 32), steelDark);
+    vaultCollar.position.set(0, 2.25, 0.46);
+    vaultGroup.add(vaultCollar);
 
     // 右側粗大工業液壓開門推臂
     const hydroArm = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.42, 0.48), yellowMat);
@@ -1088,24 +1143,39 @@
     const genBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.36, 5.2), concreteMat);
     genBase.position.y = 0.18;
     genGroup.add(genBase);
-    const genBody = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.65, 3.6), yellowMat);
-    genBody.position.set(-0.1, 1.18, 0);
+    const genBody = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.55, 3.6), yellowMat);
+    genBody.position.set(-0.15, 1.14, 0);
     genGroup.add(genBody);
-    const genTopCap = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.35, 3.2), steelDark);
-    genTopCap.position.set(-0.1, 2.15, 0);
-    genGroup.add(genTopCap);
+    // 頂部圓筒型渦輪機殼與端蓋法蘭（消除方盒感！）
+    const genTurbine = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 3.3, 16), steelDark);
+    genTurbine.rotation.x = Math.PI / 2;
+    genTurbine.position.set(-0.2, 2.22, 0);
+    genGroup.add(genTurbine);
+    [-1.4, 0, 1.4].forEach(fz => {
+      const flange = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.08, 8, 16), yellowMat);
+      flange.position.set(-0.2, 2.22, fz);
+      genGroup.add(flange);
+    });
+    // 正側方加裝 Banana 類比指針電力監控盤
+    const genMeter = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15), gaugeMat);
+    genMeter.rotation.y = Math.PI / 2;
+    genMeter.position.set(0.82, 1.25, -1.05);
+    genGroup.add(genMeter);
 
-    // 3 根發光綠色核融合核心管
-    [-1.0, 0, 1.0].forEach(gz => {
+    // 3 根發光綠色核融合核心管＋防爆金屬箍環
+    [-0.1, 0.65, 1.35].forEach(gz => {
       const coreTube = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.24, 0.24, 1.25, 12),
+        new THREE.CylinderGeometry(0.22, 0.22, 1.28, 12),
         new THREE.MeshStandardMaterial({ color: 0x3dff85, emissive: 0x16803c, roughness: 0.2 })
       );
-      coreTube.position.set(0.62, 1.35, gz);
+      coreTube.position.set(0.78, 1.32, gz);
       genGroup.add(coreTube);
-      const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.14, 12), steelDark);
-      capTop.position.set(0.62, 2.0, gz);
-      genGroup.add(capTop);
+      [0.85, 1.35, 1.88].forEach(ry => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.04, 6, 12), steelDark);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(0.78, ry, gz);
+        genGroup.add(ring);
+      });
     });
     // 雙排煙生鏽煙囪直通屋頂
     [-0.95, 0.95].forEach(ez => {
@@ -1139,9 +1209,12 @@
     clickableMeshes.push(vending);
     nukaGroup.add(vending);
 
-    // 販賣機頂部圓弧復古鐵帽
-    const vendCrown = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.28, 2.02), toolRedMat);
-    vendCrown.position.set(0.1, 3.42, 0);
+    // 販賣機頂部圓弧復古鐵帽（取代尖角方塊！）
+    const vendCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, 1.9, 14, 1, false, 0, Math.PI), toolRedMat);
+    vendCrown.rotation.x = Math.PI / 2;
+    vendCrown.rotation.z = -Math.PI / 2;
+    vendCrown.scale.set(0.55, 1, 1);
+    vendCrown.position.set(0.1, 3.34, 0);
     nukaGroup.add(vendCrown);
 
     // 旁邊軍綠補給鐵櫃＋堆疊飲料箱＋發光量子可樂瓶
@@ -1350,27 +1423,42 @@
     mechCluster.position.set(6.9, 0, 3.5);
     scene.add(mechCluster);
 
-    const rollCab = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.28, 0.92), toolRedMat);
-    rollCab.position.set(-0.35, 0.78, -0.25);
-    rollCab.rotation.y = -0.18;
-    mechCluster.add(rollCab);
-    [-0.3, 0.0, 0.3].forEach(dy => {
-      const pull = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.05, 0.07), steelDark);
-      pull.position.set(-0.35, 0.78 + dy, 0.23);
-      pull.rotation.y = -0.18;
-      mechCluster.add(pull);
+    const rollCabGroup = new THREE.Group();
+    rollCabGroup.position.set(-0.35, 0, -0.25);
+    rollCabGroup.rotation.y = -0.18;
+    mechCluster.add(rollCabGroup);
+
+    // 經典紅色五層滾輪工具櫃（正面套用 Banana AI textures/red_toolchest.jpg＋四角工業萬向輪＋側邊鋼管推手＋黑橡膠防滑墊！）
+    const rollCab = new THREE.Mesh(
+      new THREE.BoxGeometry(1.75, 1.32, 0.92),
+      [toolRedMat, toolRedMat, toolRedMat, toolRedMat, redChestFrontMat, toolRedMat]
+    );
+    rollCab.position.y = 0.84;
+    rollCabGroup.add(rollCab);
+    const rollTopMat = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.04, 0.84), tireMat);
+    rollTopMat.position.y = 1.52;
+    rollCabGroup.add(rollTopMat);
+    const pushBar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.72, 8), steelMid);
+    pushBar.rotation.x = Math.PI / 2;
+    pushBar.position.set(-0.98, 1.38, 0);
+    rollCabGroup.add(pushBar);
+    [[-0.72, -0.34], [0.72, -0.34], [-0.72, 0.34], [0.72, 0.34]].forEach(([cx, cz]) => {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 10), tireMat);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(cx, 0.11, cz);
+      rollCabGroup.add(wheel);
     });
     // 滾輪車上方放置扳手與發光量子可樂
     const wBar = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.05, 0.1), armorSteelMat);
-    wBar.position.set(-0.55, 1.45, -0.22);
+    wBar.position.set(-0.22, 1.56, 0.05);
     wBar.rotation.y = 0.38;
-    mechCluster.add(wBar);
+    rollCabGroup.add(wBar);
     const qBottle = new THREE.Mesh(
       new THREE.CylinderGeometry(0.07, 0.08, 0.26, 8),
       new THREE.MeshStandardMaterial({ color: 0x38e8ff, emissive: 0x0b6b88, roughness: 0.25 })
     );
-    qBottle.position.set(0.05, 1.55, -0.35);
-    mechCluster.add(qBottle);
+    qBottle.position.set(0.38, 1.66, -0.1);
+    rollCabGroup.add(qBottle);
 
     // 兩條堆疊的黑色廢土橡膠大輪胎
     [0.2, 0.56].forEach((ty, i) => {

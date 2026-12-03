@@ -638,10 +638,28 @@
   }
 
   // ===========================================================================
-  // 建立全新 38 × 26 Fallout 4 紅火箭廢土工業車庫環境（零酒館格局！）
+  // 建立全新 38 × 26 Fallout 4 紅火箭廢土工業車庫環境（全套 Banana AI 精繪貼圖！）
   // ===========================================================================
   function buildGarageEnvironment() {
     const texLoader = new THREE.TextureLoader();
+    const maxAniso = (renderer && renderer.capabilities && renderer.capabilities.getMaxAnisotropy)
+      ? Math.min(8, renderer.capabilities.getMaxAnisotropy())
+      : 4;
+
+    function loadBananaTex(url, mat, opts = {}) {
+      texLoader.load(url, loaded => {
+        loaded.colorSpace = THREE.SRGBColorSpace;
+        loaded.anisotropy = maxAniso;
+        if (opts.repeatX || opts.repeatY) {
+          const wrap = opts.mirrored ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping;
+          loaded.wrapS = wrap;
+          loaded.wrapT = wrap;
+          loaded.repeat.set(opts.repeatX || 1, opts.repeatY || 1);
+        }
+        mat.map = loaded;
+        mat.needsUpdate = true;
+      });
+    }
 
     // 共用廢土工業材質
     const steelDark = new THREE.MeshStandardMaterial({ color: 0x24211c, roughness: 0.72, metalness: 0.56 });
@@ -659,13 +677,15 @@
     const barrelMat = new THREE.MeshStandardMaterial({ map: barrelTex, roughness: 0.84 });
 
     // -------------------------------------------------------------------------
-    // 1. 廢土車庫整體水泥地坪＋凹陷鐵網檢修溝＋地板黑電纜線路（完全無地毯！）
+    // 1. 廢土車庫整體水泥地坪（Banana AI textures/garage_floor.jpg）＋檢修地溝＋地板黑電纜
     // -------------------------------------------------------------------------
-    const floorTex = createGarageFloorMasterTexture();
-    floorMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(38, 26),
-      new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.88, metalness: 0.14 })
-    );
+    const floorMat = new THREE.MeshStandardMaterial({
+      map: createGarageFloorMasterTexture(),
+      roughness: 0.86,
+      metalness: 0.14
+    });
+    loadBananaTex("textures/garage_floor.jpg", floorMat, { repeatX: 2, repeatY: 2, mirrored: true });
+    floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(38, 26), floorMat);
     floorMesh.rotation.x = -Math.PI / 2;
     floorMesh.position.set(0, 0, 0.2);
     scene.add(floorMesh);
@@ -700,17 +720,18 @@
     addFloorCable([[14.6, -2.2], [9.5, -2.2], [6.2, -5.6], [1.6, -9.2]]);
 
     // -------------------------------------------------------------------------
-    // 2. 四周水泥瓦楞鐵廠房牆壁＋高空無柱工字鋼桁架橫樑＋懸掛暖琥珀工業吊燈
+    // 2. 四周紅火箭水泥瓦楞鐵牆壁（Banana AI textures/garage_wall.jpg）＋無柱高空鋼樑吊燈
     // -------------------------------------------------------------------------
-    const wallTex = createGarageWallTexture();
-    const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.92 });
+    const wallMat = new THREE.MeshStandardMaterial({ map: createGarageWallTexture(), roughness: 0.9 });
+    loadBananaTex("textures/garage_wall.jpg", wallMat, { repeatX: 3, repeatY: 1, mirrored: true });
     const backWall = new THREE.Mesh(new THREE.BoxGeometry(38.4, 6.4, 0.5), wallMat);
     backWall.position.set(0, 3.2, -12.4);
     scene.add(backWall);
 
     const sideWallTex = createGarageWallTexture();
     sideWallTex.repeat.set(4, 1);
-    const sideWallMat = new THREE.MeshStandardMaterial({ map: sideWallTex, roughness: 0.92 });
+    const sideWallMat = new THREE.MeshStandardMaterial({ map: sideWallTex, roughness: 0.9 });
+    loadBananaTex("textures/garage_wall.jpg", sideWallMat, { repeatX: 2, repeatY: 1, mirrored: true });
     const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6.4, 26.4), sideWallMat);
     leftWall.position.set(-18.8, 3.2, 0.4);
     scene.add(leftWall);
@@ -726,7 +747,7 @@
       scene.add(pipe);
     });
 
-    // 高空無柱鋼骨橫樑（僅在視覺邊緣上方 y=6.1，地面完全無立柱遮擋！）＋三盞高懸工業吊燈
+    // 高空無柱鋼骨橫樑（僅在視覺邊緣上方 y=6.1，地面完全無立柱遮擋！）＋高懸工業吊燈
     [-6.2, 3.6].forEach(tz => {
       const beam = new THREE.Mesh(new THREE.BoxGeometry(37.4, 0.28, 0.34), steelDark);
       beam.position.set(0, 6.18, tz);
@@ -755,18 +776,16 @@
     });
 
     // -------------------------------------------------------------------------
-    // 3. 北西牆：巨型半開捲門車庫裝卸口（廢土夕陽與兒童新樂園摩天輪剪影＋黃黑防撞柱！）
+    // 3. 北西牆：巨型半開捲門車庫裝卸口（Banana AI textures/roller_shutter.jpg）
     // -------------------------------------------------------------------------
     const dockGroup = new THREE.Group();
     dockGroup.position.set(-11.4, 0, -11.95);
     scene.add(dockGroup);
 
-    const shutterTex = createRollerShutterTexture();
-    const shutterMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(6.8, 4.7),
-      new THREE.MeshBasicMaterial({ map: shutterTex })
-    );
-    shutterMesh.position.set(0, 2.38, 0.05);
+    const shutterMat = new THREE.MeshBasicMaterial({ map: createRollerShutterTexture() });
+    loadBananaTex("textures/roller_shutter.jpg", shutterMat);
+    const shutterMesh = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 4.9), shutterMat);
+    shutterMesh.position.set(0, 2.48, 0.05);
     dockGroup.add(shutterMesh);
 
     // 捲門左右厚重鋼製滑軌與上方捲門箱
@@ -911,28 +930,30 @@
     breather.position.set(0, 2.74, 0.38);
     paSuit.add(breather);
 
-    // 左側：黃色 6 類比指針診斷櫃
-    const gaugeTex = createGaugeConsoleTexture();
+    // 左側：黃色 6 類比指針診斷櫃（Banana AI textures/gauge_console.jpg）
+    const gaugeMat = new THREE.MeshStandardMaterial({ map: createGaugeConsoleTexture(), roughness: 0.62 });
+    loadBananaTex("textures/gauge_console.jpg", gaugeMat);
     const gaugeConsole = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.25, 0.82), yellowMat);
     gaugeConsole.position.set(-2.32, 0.84, 0.18);
     gaugeConsole.userData = { clickType: "interactable", targetId: "power-armor-bay" };
     clickableMeshes.push(gaugeConsole);
     paGroup.add(gaugeConsole);
     const gaugeTopPanel = new THREE.Mesh(
-      new THREE.BoxGeometry(1.06, 0.82, 0.24),
-      [yellowMat, yellowMat, yellowMat, yellowMat, new THREE.MeshStandardMaterial({ map: gaugeTex, roughness: 0.65 }), yellowMat]
+      new THREE.BoxGeometry(1.06, 1.02, 0.24),
+      [yellowMat, yellowMat, yellowMat, yellowMat, gaugeMat, yellowMat]
     );
-    gaugeTopPanel.position.set(-2.32, 1.8, -0.02);
-    gaugeTopPanel.rotation.x = -0.18;
+    gaugeTopPanel.position.set(-2.32, 1.9, -0.02);
+    gaugeTopPanel.rotation.x = -0.16;
     paGroup.add(gaugeTopPanel);
 
-    // 右側：工具洞洞板＋紅鐵機械工具箱工作桌
-    const pegTex = createPegboardTexture();
+    // 右側：工具洞洞板（Banana AI textures/tool_pegboard.jpg）＋紅鐵機械工具箱工作桌
+    const pegMat = new THREE.MeshStandardMaterial({ map: createPegboardTexture(), roughness: 0.85 });
+    loadBananaTex("textures/tool_pegboard.jpg", pegMat);
     const pegBoard = new THREE.Mesh(
-      new THREE.BoxGeometry(1.56, 1.48, 0.12),
-      new THREE.MeshStandardMaterial({ map: pegTex, roughness: 0.9 })
+      new THREE.BoxGeometry(1.56, 1.56, 0.12),
+      [steelDark, steelDark, steelDark, steelDark, pegMat, steelDark]
     );
-    pegBoard.position.set(2.38, 2.7, -0.92);
+    pegBoard.position.set(2.38, 2.75, -0.92);
     paGroup.add(pegBoard);
 
     const sideBench = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.96, 0.85), steelMid);
@@ -999,18 +1020,28 @@
     lintelWarn.position.set(0, 4.78, -0.2);
     vaultGroup.add(lintelWarn);
 
-    // 圓形齒輪鋼門本體
-    const vaultDoorTex = createVaultBlastDoorTexture();
+    // 圓形齒輪鋼門本體（Banana AI textures/vault_door.jpg 正面圓盤確保 111 絕對端正！）
     const vaultDoorDisc = new THREE.Mesh(
-      new THREE.CylinderGeometry(2.05, 2.05, 0.36, 24),
-      [steelDark, new THREE.MeshBasicMaterial({ map: vaultDoorTex }), steelDark]
+      new THREE.CylinderGeometry(2.08, 2.08, 0.36, 32),
+      steelDark
     );
     vaultDoorDisc.rotation.x = Math.PI / 2;
-    vaultDoorDisc.rotation.y = Math.PI / 2;
-    vaultDoorDisc.position.set(0, 2.25, 0.36);
+    vaultDoorDisc.position.set(0, 2.25, 0.34);
     vaultDoorDisc.userData = { clickType: "interactable", targetId: "portal-osaka" };
     clickableMeshes.push(vaultDoorDisc);
     vaultGroup.add(vaultDoorDisc);
+
+    const vaultDoorFaceMat = new THREE.MeshStandardMaterial({
+      map: createVaultBlastDoorTexture(),
+      roughness: 0.58,
+      metalness: 0.45
+    });
+    loadBananaTex("textures/vault_door.jpg", vaultDoorFaceMat);
+    const vaultDoorFace = new THREE.Mesh(new THREE.CircleGeometry(2.06, 32), vaultDoorFaceMat);
+    vaultDoorFace.position.set(0, 2.25, 0.54);
+    vaultDoorFace.userData = { clickType: "interactable", targetId: "portal-osaka" };
+    clickableMeshes.push(vaultDoorFace);
+    vaultGroup.add(vaultDoorFace);
 
     // 右側粗大工業液壓開門推臂
     const hydroArm = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.42, 0.48), yellowMat);
@@ -1093,13 +1124,17 @@
     nukaGroup.position.set(-15.5, 0, 4.8);
     scene.add(nukaGroup);
 
-    const nukaTex = createNukaVendingTexture();
-    const nukaMat = new THREE.MeshStandardMaterial({ map: nukaTex, roughness: 0.48, metalness: 0.35 });
+    const nukaMat = new THREE.MeshStandardMaterial({
+      map: createNukaVendingTexture(),
+      roughness: 0.42,
+      metalness: 0.32
+    });
+    loadBananaTex("textures/nuka_vending.jpg", nukaMat);
     const vending = new THREE.Mesh(
-      new THREE.BoxGeometry(1.65, 3.3, 1.95),
+      new THREE.BoxGeometry(1.65, 3.35, 1.9),
       [nukaMat, toolRedMat, toolRedMat, toolRedMat, toolRedMat, toolRedMat]
     );
-    vending.position.set(0.1, 1.65, 0);
+    vending.position.set(0.1, 1.68, 0);
     vending.userData = { clickType: "interactable", targetId: "tavern-bar" };
     clickableMeshes.push(vending);
     nukaGroup.add(vending);
@@ -1255,10 +1290,15 @@
     mapGroup.position.set(-2.0, 0, 5.4);
     scene.add(mapGroup);
 
-    const mapTex = createTacticalMapTexture();
+    const mapTopMat = new THREE.MeshStandardMaterial({
+      map: createTacticalMapTexture(),
+      roughness: 0.42,
+      metalness: 0.18
+    });
+    loadBananaTex("textures/tactical_map.jpg", mapTopMat);
     const mapTop = new THREE.Mesh(
-      new THREE.BoxGeometry(4.9, 0.2, 2.35),
-      [steelDark, steelDark, new THREE.MeshStandardMaterial({ map: mapTex, roughness: 0.52 }), steelDark, steelDark, steelDark]
+      new THREE.BoxGeometry(4.9, 0.2, 2.65),
+      [steelDark, steelDark, mapTopMat, steelDark, steelDark, steelDark]
     );
     mapTop.position.y = 0.94;
     mapTop.userData = { clickType: "interactable", targetId: "map-table" };

@@ -58,7 +58,7 @@ window.TRIP_CONFIG = {
     },
     {
       id: "hero3",
-      name: "德豪",
+      name: "得豪",
       en: "DEHAO",
       role: "",
       special: "",

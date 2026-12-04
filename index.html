@@ -21,6 +21,7 @@
         <div class="player-info">
           <h1>
             <span id="hud-name">晏廷</span>
+            <span class="switch-hint">切換 ▾</span>
             <span id="sync-badge" class="sync-pill sync-local">● 本機終端</span>
           </h1>
           <div class="sub" id="hud-subtitle">點擊切換隊員 ｜ 裝備 0/0</div>
@@ -57,7 +58,17 @@
 
         <div class="tavern-stage-shell" id="tavern-stage-shell">
           <div class="tavern-top-bar">
-            <div id="tavern-nearby-hint" class="tavern-hint-pill">🕹️ 拖曳滑動巡邏大廳 ｜ 點齒輪大門出任務 ｜ 點隊友打招呼 😊</div>
+            <div id="tavern-nearby-hint" class="tavern-hint-pill">🕹️ 拖曳滑動巡邏機庫 ｜ 點設備互動 ｜ 點隊友微笑 😊</div>
+            <div class="tavern-tools-bar">
+              <button type="button" id="stage-zoom-btn" class="stage-tool-btn" onclick="toggleGarageZoom()" title="切換近景／全景">🔍 近景</button>
+              <button type="button" class="stage-tool-btn" onclick="TavernEngine.waveCurrentPlayer()" title="跟附近隊友揮手">😊 揮手</button>
+              <button type="button" id="stage-expand-btn" class="stage-tool-btn" onclick="toggleGarageExpand()" title="放大／還原視窗">⛶ 放大</button>
+            </div>
+          </div>
+
+          <div id="tavern-loading-veil" class="tavern-loading-veil">
+            <div style="font-size:26px;">☢️</div>
+            <div>PIP-BOY 3000 正在連線至紅火箭整備機庫...</div>
           </div>
 
           <div id="tavern-canvas-wrap"></div>
@@ -71,36 +82,44 @@
           </div>
         </div>
 
+        <div class="garage-warp-bar">
+          <button type="button" class="warp-chip" onclick="TavernEngine.walkToPortal('power-armor-bay')">🛡️ 動力裝甲</button>
+          <button type="button" class="warp-chip" onclick="TavernEngine.walkToPortal('portal-osaka')">⚙️ VAULT大門</button>
+          <button type="button" class="warp-chip" onclick="TavernEngine.walkToPortal('board-guild')">🖥️ 任務終端機</button>
+          <button type="button" class="warp-chip" onclick="TavernEngine.walkToPortal('map-table')">🗺️ 戰術地圖桌</button>
+          <button type="button" class="warp-chip" onclick="TavernEngine.walkToPortal('tavern-bar')">🥤 核子可樂機</button>
+        </div>
+
         <div class="adventure-portal-grid">
           <div class="portal-card osaka-active">
             <div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                <strong style="font-size:17.5px; color:var(--vault-gold);">⚙️ 避難所任務出口</strong>
+                <strong style="font-size:17px; color:var(--vault-gold-bright);">⚙️ VAULT 111 任務出口</strong>
                 <span class="wood-badge" style="background:#149646; color:#04170c; border-color:#8affb7;">進行中</span>
               </div>
-              <div style="font-size:14px; color:#bcebd0; margin-top:4px;">
-                11:00 新北投吃飯 ➔ 百鬼夜行展 ➔ 15:00 兒童新樂園家庭日（手環）➔ 21:00 結束
+              <div style="font-size:13.5px; color:#c8ebd4; margin-top:4px;">
+                11:00 新北投吃飯 ➔ 百鬼夜行展 ➔ 15:00 兒童新樂園（手環）➔ 21:00 結束
               </div>
             </div>
             <div style="display:flex; gap:7px; flex-wrap:wrap;">
               <button class="sdv-btn sdv-btn-gold sdv-btn-sm" style="flex:1;" onclick="switchTab('quest')">📅 開啟一日任務時間軸</button>
-              <button class="sdv-btn sdv-btn-sm" onclick="TavernEngine.walkToPortal('portal-osaka')">🚶 走到齒輪大門</button>
+              <button class="sdv-btn sdv-btn-sm" onclick="TavernEngine.walkToPortal('portal-osaka')">🚶 走到大門</button>
             </div>
           </div>
 
           <div class="portal-card future-portal">
             <div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                <strong style="font-size:17.5px; color:#8ecbff;">📡 未來荒土探索傳送門</strong>
+                <strong style="font-size:17px; color:#8ee8ff;">📡 荒土無線電中繼站</strong>
                 <span class="wood-badge">待機中</span>
               </div>
-              <div style="font-size:14px; color:#a8cbe8; margin-top:4px;">
-                預留給下一次三人國內輕旅行或特展探險，隨時擴充新關卡！
+              <div style="font-size:13.5px; color:#a8d4e6; margin-top:4px;">
+                預留給下一次三人國內輕旅行或特展副本，隨時擴充！
               </div>
             </div>
             <div style="display:flex; gap:7px; flex-wrap:wrap;">
               <button class="sdv-btn sdv-btn-blue sdv-btn-sm" style="flex:1;" onclick="openFuturePortalDialog()">📡 查看預留頻道</button>
-              <button class="sdv-btn sdv-btn-sm" onclick="TavernEngine.walkToPortal('portal-future')">🚶 走到傳送門</button>
+              <button class="sdv-btn sdv-btn-sm" onclick="TavernEngine.walkToPortal('portal-future')">🚶 走到中繼站</button>
             </div>
           </div>
         </div>
@@ -117,16 +136,25 @@
           <span id="online-count-badge" class="wood-badge">🟢 1 / 3 人上線</span>
         </h2>
 
+        <div class="route-strip" onclick="switchTab('quest')" title="點擊開啟完整任務時間軸">
+          <div class="route-chip"><b>11:00</b> 🍜 新北投吃飯</div>
+          <div class="route-chip"><b>13:00</b> 👹 百鬼夜行展</div>
+          <div class="route-chip"><b>15:00</b> 🎡 兒樂領手環</div>
+          <div class="route-chip"><b>16:00</b> 🍽️ 預定晚餐</div>
+          <div class="route-chip"><b>18:30</b> 🎢 憑手環玩設施</div>
+          <div class="route-chip"><b>21:00</b> 🏠 結束</div>
+        </div>
+
         <div class="sprite-plaza">
           <div id="sprite-roster" class="sprite-roster"></div>
         </div>
 
         <div id="member-profile-panel"></div>
-      </div>
 
-      <div class="sdv-box">
-        <h2 class="section-title"><span>📡 PIP-BOY 連線狀態</span></h2>
-        <div id="sync-status-detail" style="font-size:15px; color:var(--ink-main);"></div>
+        <div class="compact-sync-bar">
+          <span>📡</span>
+          <div id="sync-status-detail"></div>
+        </div>
       </div>
     </section>
 
@@ -140,13 +168,22 @@
           <span id="bag-progress-text" class="wood-badge">0 / 0</span>
         </h2>
 
-        <div class="sdv-bar-wrap" style="height:16px; margin-bottom:14px;">
+        <div class="sdv-bar-wrap" style="height:16px; margin-bottom:13px;">
           <div id="bag-progress-bar" class="sdv-bar-fill" style="width:0%"></div>
         </div>
 
         <div class="todo-add-row">
           <input type="text" id="new-item-input" class="sdv-input" placeholder="新增攜帶裝備（例：防曬、拍立得、耳機）..." />
           <button class="sdv-btn sdv-btn-gold" onclick="addTodoItem()" style="white-space:nowrap;">＋新增</button>
+        </div>
+
+        <div class="bag-toolbar">
+          <div class="bag-filters">
+            <button type="button" class="bag-filter-btn active" data-bag-filter="all" onclick="setBagFilter('all')">全部</button>
+            <button type="button" class="bag-filter-btn" data-bag-filter="todo" onclick="setBagFilter('todo')">未帶</button>
+            <button type="button" class="bag-filter-btn" data-bag-filter="done" onclick="setBagFilter('done')">已帶</button>
+          </div>
+          <button type="button" class="sdv-btn sdv-btn-sm" onclick="resetDefaultChecklist()">↺ 還原預設</button>
         </div>
 
         <div id="checklist-container"></div>
@@ -159,8 +196,12 @@
     <section id="view-quest" class="view-section">
       <div class="sdv-box">
         <h2 class="section-title">
-          <span id="quest-board-title">📅 任務簡報：一日行程時間軸</span>
-          <button class="sdv-btn sdv-btn-sm" onclick="switchTab('tavern')">☢️ 回大廳</button>
+          <span id="quest-board-title">📅 一日任務時間軸</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span id="quest-progress-badge" class="wood-badge">0 / 6 站</span>
+            <button class="sdv-btn sdv-btn-gold sdv-btn-sm" onclick="copyItineraryText()">📋 複製行程</button>
+            <button class="sdv-btn sdv-btn-sm" onclick="switchTab('tavern')">☢️ 進機庫</button>
+          </div>
         </h2>
         <div id="day-detail-container"></div>
       </div>
@@ -181,24 +222,24 @@
 
   </main>
 
-  <!-- Bottom Pip-Boy 4-Slot Hotbar (已移除寶箱) -->
+  <!-- Bottom Pip-Boy 4-Slot Hotbar (支援鍵盤 1-4 快速切換) -->
   <nav class="bottom-nav">
     <div class="hotbar-inner">
       <button class="nav-tab active" data-tab="party" onclick="switchTab('party')">
         <span class="slot-num">1</span>
-        <span class="icon">🧑‍🚀</span><span>隊伍</span>
+        <span class="icon">🧑‍🚀</span><span>隊伍</span><span class="en-sub">STAT</span>
       </button>
       <button class="nav-tab" data-tab="bag" onclick="switchTab('bag')">
         <span class="slot-num">2</span>
-        <span class="icon">🎒</span><span>裝備</span>
+        <span class="icon">🎒</span><span>裝備</span><span class="en-sub">INV</span>
       </button>
       <button class="nav-tab" data-tab="quest" onclick="switchTab('quest')">
         <span class="slot-num">3</span>
-        <span class="icon">📅</span><span>行程</span>
+        <span class="icon">📅</span><span>行程</span><span class="en-sub">DATA</span>
       </button>
       <button class="nav-tab" data-tab="tavern" onclick="switchTab('tavern')">
         <span class="slot-num">4</span>
-        <span class="icon">☢️</span><span>大廳</span>
+        <span class="icon">☢️</span><span>機庫</span><span class="en-sub">3D MAP</span>
       </button>
     </div>
   </nav>
@@ -226,6 +267,9 @@
     let currentMemberId = localStorage.getItem(STORAGE_PREFIX + "_member") || DEFAULT_MEMBER_ID;
     if (!MEMBERS.some(m => m.id === currentMemberId)) currentMemberId = DEFAULT_MEMBER_ID;
     let currentTab = "party";
+    let bagFilter = "all";
+    let completedSteps = {};
+    try { completedSteps = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "_steps") || "{}"); } catch (e) { completedSteps = {}; }
     let db = null;
     let isFirebaseConnected = false;
 
@@ -546,6 +590,11 @@
               </div>
 
               ${activeM.quote ? `<div class="dialogue-speech">${activeM.quote}</div>` : ''}
+
+              <div class="dialogue-quick-actions">
+                <button class="sdv-btn sdv-btn-sm" onclick="switchTab('bag')">🎒 檢查隨身裝備</button>
+                <button class="sdv-btn sdv-btn-gold sdv-btn-sm" onclick="switchTab('tavern')">☢️ 進入 3D 廢土機庫</button>
+              </div>
             </div>
           </div>
 
@@ -567,6 +616,23 @@
       `;
     }
 
+    function setBagFilter(mode) {
+      bagFilter = mode;
+      document.querySelectorAll("[data-bag-filter]").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-bag-filter") === mode);
+      });
+      renderChecklist();
+    }
+
+    function resetDefaultChecklist() {
+      const m = getMember(currentMemberId);
+      if (!confirm(`要將「${m.name}」的裝備清單還原為預設 8 項（未勾選）嗎？`)) return;
+      partyState[currentMemberId].checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+      syncMemberToCloud(currentMemberId);
+      renderAll();
+      showToast("↺ 已還原預設出門裝備清單！");
+    }
+
     function renderChecklist() {
       const m = getMember(currentMemberId);
       const list = partyState[m.id].checklist || [];
@@ -580,18 +646,28 @@
       const container = document.getElementById("checklist-container");
       container.innerHTML = "";
 
+      let shown = 0;
       list.forEach((item, idx) => {
+        if (bagFilter === "todo" && item.done) return;
+        if (bagFilter === "done" && !item.done) return;
+        shown++;
+        const isCrit = CRITICAL_CHECK_IDS.includes(item.id);
         const row = document.createElement("div");
-        row.className = "check-item" + (item.done ? " done" : "");
+        row.className = "check-item" + (item.done ? " done" : "") + (isCrit ? " is-critical" : "");
         row.innerHTML = `
           <label class="check-label">
             <input type="checkbox" class="sdv-checkbox" ${item.done ? "checked" : ""} onchange="toggleTodo(${idx})" />
+            ${isCrit ? '<span class="crit-pill">必帶</span>' : ''}
             <span class="item-text">${escapeHtml(item.text)}</span>
           </label>
           <button class="icon-action-btn" onclick="deleteTodo(${idx})" title="刪除">✕</button>
         `;
         container.appendChild(row);
       });
+
+      if (shown === 0) {
+        container.innerHTML = `<div class="sdv-card" style="text-align:center; color:var(--ink-muted); padding:18px;">${bagFilter === 'todo' ? '🎉 太棒了！所有裝備都已經打勾帶齊！' : '目前沒有符合條件的裝備項目'}</div>`;
+      }
     }
 
     function toggleTodo(idx) {
@@ -759,20 +835,71 @@
       }).catch(() => alert(msg));
     }
 
+    function toggleQuestStep(idx) {
+      completedSteps[idx] = !completedSteps[idx];
+      localStorage.setItem(STORAGE_PREFIX + "_steps", JSON.stringify(completedSteps));
+      renderQuest();
+    }
+
+    function copyItineraryText() {
+      const dayData = ITINERARY_DAYS[0];
+      if (!dayData) return;
+      const lines = [
+        `☢️【${CFG.tripTitle}】`,
+        `👥 隊員：${MEMBERS.map(x => x.name).join("、")}`,
+        ``
+      ];
+      (dayData.events || []).forEach((ev, i) => {
+        const plain = ev.desc.replace(/<[^>]+>/g, "");
+        lines.push(`${completedSteps[i] ? "✅" : "▸"} ${ev.time}｜${plain}`);
+      });
+      const txt = lines.join("\n");
+      navigator.clipboard.writeText(txt).then(() => {
+        showToast("📋 已複製一日行程！直接貼到 LINE 群組");
+      }).catch(() => alert(txt));
+    }
+
+    function toggleGarageZoom() {
+      if (!window.TavernEngine) return;
+      const isClose = window.TavernEngine.toggleCameraZoom();
+      const btn = document.getElementById("stage-zoom-btn");
+      if (btn) btn.textContent = isClose ? "🔭 全景" : "🔍 近景";
+    }
+
+    function toggleGarageExpand() {
+      const shell = document.getElementById("tavern-stage-shell");
+      const btn = document.getElementById("stage-expand-btn");
+      if (!shell) return;
+      const expanded = shell.classList.toggle("expanded");
+      if (btn) btn.textContent = expanded ? "✕ 還原" : "⛶ 放大";
+      if (window.TavernEngine && window.TavernEngine.resize) window.TavernEngine.resize();
+    }
+
     function renderQuest() {
       const dayData = ITINERARY_DAYS[0];
       if (!dayData) return;
       const container = document.getElementById("day-detail-container");
+      const events = dayData.events || [];
+      const doneSteps = events.filter((_, i) => !!completedSteps[i]).length;
+      const progBadge = document.getElementById("quest-progress-badge");
+      if (progBadge) progBadge.textContent = `已完成 ${doneSteps} / ${events.length} 站`;
+
       const itemsHtml = (dayData.items || []).map(it => `<span class="equip-tag">${it}</span>`).join("");
-      const eventsHtml = (dayData.events || []).map(ev => `
-        <div class="timeline-row">
-          <div class="time-badge">
-            <span>${ev.time}</span>
-            ${ev.tag ? `<span class="time-tag-pill">${ev.tag}</span>` : ""}
+      const eventsHtml = events.map((ev, idx) => {
+        const isDone = !!completedSteps[idx];
+        return `
+          <div class="timeline-row ${isDone ? 'done-step' : ''}" onclick="toggleQuestStep(${idx})" title="點擊標記完成進度">
+            <div class="time-badge">
+              <span class="time-badge-left">
+                <span>${ev.time}</span>
+                ${ev.tag ? `<span class="time-tag-pill">${ev.tag}</span>` : ""}
+              </span>
+              <span class="step-check-pill">${isDone ? '✓ 已完成' : '點此打卡'}</span>
+            </div>
+            <div style="font-size:15px; margin-top:5px; color:var(--ink-main);">${ev.desc}</div>
           </div>
-          <div style="font-size:15.5px; margin-top:4px; color:var(--ink-main);">${ev.desc}</div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       const mapsHtml = (dayData.quickMaps && dayData.quickMaps.length)
         ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; padding-top:12px; border-top:1px dashed rgba(61,255,133,0.3);">
@@ -782,15 +909,16 @@
 
       container.innerHTML = `
         <div class="sdv-card">
-          <div style="font-size:14.5px; color:var(--vault-gold); font-weight:bold;">📍 ${dayData.location || "台北一日遊"}</div>
-          <h3 style="margin:5px 0 12px 0; font-size:19px; color:var(--pip-green);">${dayData.title}</h3>
+          <div style="font-size:14px; color:var(--vault-gold); font-weight:bold;">📍 ${dayData.location || "台北一日遊"}</div>
+          <h3 style="margin:5px 0 12px 0; font-size:18.5px; color:var(--pip-green);">${dayData.title}</h3>
 
           <div class="equip-box">
             <h4>🎒 今日建議攜帶裝備</h4>
             <div class="equip-tags">${itemsHtml}</div>
           </div>
 
-          <div style="margin-top:14px;">${eventsHtml}</div>
+          <div style="font-size:12.5px; color:var(--ink-muted); margin-bottom:8px;">💡 點擊下方任一站卡片即可即時打卡記錄進度</div>
+          <div>${eventsHtml}</div>
           ${mapsHtml}
         </div>
       `;
@@ -842,6 +970,15 @@
 
     document.getElementById("new-item-input").addEventListener("keypress", e => {
       if (e.key === "Enter") addTodoItem();
+    });
+
+    // Pip-Boy 底部快捷鍵 1~4 切換分頁 ＋ Esc 關閉彈窗
+    window.addEventListener("keydown", e => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "Escape") { closeTavernDialog(); return; }
+      const tabKeys = { "1": "party", "2": "bag", "3": "quest", "4": "tavern" };
+      if (tabKeys[e.key]) switchTab(tabKeys[e.key]);
     });
 
     initDefaultState();

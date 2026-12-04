@@ -143,6 +143,7 @@
   let walkGoal = null;
   let nearestTarget = null;
   let smileTexCache = null;
+  let camZoomClose = false;
 
   // ===========================================================================
   // 像素／廢土工業紋理生成工具
@@ -563,28 +564,31 @@
     return tex;
   }
 
-  function createSignSprite(text, bgColor = "#1c1812", borderColor = "#c9961c", textColor = "#ffd670") {
+  function createSignSprite(text, bgColor = "#16130e", borderColor = "#c9961c", textColor = "#ffd670") {
     const c = document.createElement("canvas");
     c.width = 430;
-    c.height = 82;
+    c.height = 76;
     const ctx = c.getContext("2d");
-    ctx.fillStyle = "#080705";
-    ctx.fillRect(0, 0, c.width, c.height);
-    ctx.fillStyle = borderColor;
-    ctx.fillRect(4, 4, c.width - 8, c.height - 8);
+    ctx.fillStyle = "rgba(8, 7, 5, 0.88)";
+    ctx.beginPath(); ctx.roundRect(2, 2, c.width - 4, c.height - 4, 10); ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = borderColor;
+    ctx.stroke();
     ctx.fillStyle = bgColor;
-    ctx.fillRect(9, 9, c.width - 18, c.height - 18);
-    ctx.font = 'bold 27px "DotGothic16", "Microsoft JhengHei", sans-serif';
+    ctx.globalAlpha = 0.82;
+    ctx.beginPath(); ctx.roundRect(8, 8, c.width - 16, c.height - 16, 6); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.font = 'bold 25px "DotGothic16", "Microsoft JhengHei", sans-serif';
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#080705";
-    ctx.fillText(text, c.width / 2 + 2, c.height / 2 + 3);
+    ctx.fillText(text, c.width / 2 + 2, c.height / 2 + 2);
     ctx.fillStyle = textColor;
     ctx.fillText(text, c.width / 2, c.height / 2 + 1);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-    sp.scale.set(4.3, 0.84, 1);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.92, depthTest: false }));
+    sp.scale.set(3.35, 0.62, 1);
     sp.renderOrder = 20;
     return sp;
   }
@@ -1805,11 +1809,13 @@
         pushPositionToCloud(player, true);
       }
 
-      const camTargetX = player.x * 0.72;
-      const camTargetZ = player.z * 0.72 + 12.6;
+      const camTargetX = player.x * (camZoomClose ? 0.85 : 0.72);
+      const camTargetY = camZoomClose ? 7.2 : 11.4;
+      const camTargetZ = player.z * (camZoomClose ? 0.85 : 0.72) + (camZoomClose ? 7.8 : 12.6);
       camera.position.x += (camTargetX - camera.position.x) * Math.min(1, dt * 5);
+      camera.position.y += (camTargetY - camera.position.y) * Math.min(1, dt * 5);
       camera.position.z += (camTargetZ - camera.position.z) * Math.min(1, dt * 5);
-      camera.lookAt(player.x * 0.8, 1.0, player.z * 0.8 - 1.0);
+      camera.lookAt(player.x * 0.82, camZoomClose ? 1.45 : 1.0, player.z * 0.82 - 1.0);
     }
 
     Object.values(actorMap).forEach(actor => {
@@ -2076,6 +2082,33 @@
       initialized = true;
       lastFrameTime = performance.now();
       tick(lastFrameTime);
+      setTimeout(() => {
+        const veil = document.getElementById("tavern-loading-veil");
+        if (veil) veil.classList.add("hidden");
+      }, 320);
+    },
+
+    resize() {
+      setTimeout(handleResize, 40);
+      setTimeout(handleResize, 240);
+    },
+
+    toggleCameraZoom() {
+      camZoomClose = !camZoomClose;
+      return camZoomClose;
+    },
+
+    waveCurrentPlayer() {
+      if (!initialized) return;
+      triggerSmileOnActor(currentPlayerId);
+      const p = actorMap[currentPlayerId];
+      if (p) {
+        Object.values(actorMap).forEach(other => {
+          if (other.member.id !== currentPlayerId && Math.hypot(p.x - other.x, p.z - other.z) < 6.0) {
+            triggerSmileOnActor(other.member.id);
+          }
+        });
+      }
     },
 
     isInitialized() {

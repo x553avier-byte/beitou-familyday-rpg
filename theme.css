@@ -1,36 +1,41 @@
 /* =========================================================================
-   ☢️ FALLOUT VAULT-TEC × PIP-BOY 3000 UI 主題風格檔 (theme.css)
+   ☢️ FALLOUT 4 PIP-BOY 3000 × RED ROCKET GARAGE UI 主題風格檔 (theme.css)
    -------------------------------------------------------------------------
-   復古未來主義避難所終端機風格：
-   - 螢光綠 CRT 螢幕質感 (#3dff85) ＋ 避難所鈷藍 (#1b4b8a) ＋ 警示黃 (#f2c94c)
+   與 3D 廢土工業機庫完全統一的質感系統：
+   - 外殼：紅火箭廢土暗橄欖鋼板 (#26241e / #181612) ＋ 斑駁警示黃 (#e5b530) ＋ 工業鉚釘
+   - 螢幕：Pip-Boy 螢光綠 CRT 終端顯示 (#3dff85) ＋ 細微掃描線
    ========================================================================= */
 
 :root {
-  --vault-bg-deep: #060f0a;
-  --vault-bg-mid: #0c1d14;
-  --vault-panel: #0e2017;
-  --vault-panel-light: #132c1f;
-  --vault-card: #0b1912;
+  --steel-casing-top: #2c2922;
+  --steel-casing-mid: #1d1b16;
+  --steel-casing-dark: #12110e;
+  --steel-rim: #4b4538;
 
-  --vault-blue-dark: #0e2238;
-  --vault-blue: #1b4b8a;
-  --vault-blue-light: #3576c4;
+  --vault-bg-deep: #0b0e0b;
+  --vault-bg-mid: #111813;
+  --vault-panel: #0e1912;
+  --vault-panel-light: #15261b;
+  --vault-card: #0b150f;
 
   --pip-green: #3dff85;
-  --pip-green-mid: #1ec960;
+  --pip-green-mid: #22c55e;
   --pip-green-dark: #105e2e;
-  --pip-green-glow: rgba(61, 255, 133, 0.32);
+  --pip-green-glow: rgba(61, 255, 133, 0.28);
 
-  --vault-gold: #f5ca3c;
-  --vault-gold-deep: #b8840a;
-  --vault-amber: #ffae34;
-  --vault-red: #ff574a;
-  --vault-red-dark: #8f1d14;
+  --vault-gold: #e8b838;
+  --vault-gold-bright: #ffe17d;
+  --vault-gold-deep: #9c7212;
+  --vault-amber: #ff9f38;
+  --vault-rust: #a34d24;
+  --vault-cyan: #38e8ff;
+  --vault-red: #ff5c4d;
+  --vault-red-dark: #7d1d15;
 
-  --ink-main: #d9ffe7;
+  --ink-main: #daf7e3;
   --ink-title: #52ff96;
-  --ink-muted: #84b898;
-  --border-steel: #276642;
+  --ink-muted: #8ab096;
+  --border-steel: #3a4f40;
 }
 
 * {
@@ -40,159 +45,176 @@
 
 body {
   margin: 0;
-  padding: 0 0 104px 0;
+  padding: 0 0 calc(98px + env(safe-area-inset-bottom, 0px)) 0;
   min-height: 100vh;
   background-color: var(--vault-bg-deep);
   background-image:
     repeating-linear-gradient(
       0deg,
-      rgba(61, 255, 133, 0.03) 0px,
-      rgba(61, 255, 133, 0.03) 1px,
+      rgba(61, 255, 133, 0.025) 0px,
+      rgba(61, 255, 133, 0.025) 1px,
       transparent 1px,
       transparent 3px
     ),
-    radial-gradient(circle at 50% 0%, rgba(27, 75, 138, 0.32) 0%, transparent 58%),
-    linear-gradient(180deg, #07130d 0%, #091a12 50%, #050c08 100%);
+    radial-gradient(circle at 50% 0%, rgba(232, 184, 56, 0.12) 0%, transparent 52%),
+    linear-gradient(180deg, #12120e 0%, #0b130d 55%, #070b08 100%);
   background-attachment: fixed;
   color: var(--ink-main);
   font-family: 'DotGothic16', 'Share Tech Mono', "Microsoft JhengHei", sans-serif;
-  font-size: 17px;
-  line-height: 1.58;
-  letter-spacing: 0.45px;
+  font-size: 16.5px;
+  line-height: 1.56;
+  letter-spacing: 0.4px;
 }
 
 /* =========================================================================
-   VAULT-TEC STEEL & PIP-BOY CRT PANELS
+   PIP-BOY 3000 STEEL BEZEL & CRT DISPLAY PANELS
    ========================================================================= */
 .sdv-box {
   position: relative;
-  background: linear-gradient(180deg, #10241a 0%, #0a1711 100%);
-  border: 2.5px solid var(--pip-green-mid);
-  outline: 2px solid #040a07;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(61, 255, 133, 0.022) 0px,
+      rgba(61, 255, 133, 0.022) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(180deg, #111e16 0%, #0a140e 100%);
+  border: 2px solid #355e44;
+  outline: 2px solid #090b08;
   box-shadow:
-    inset 0 0 24px rgba(30, 201, 96, 0.09),
-    inset 0 1px 0 rgba(125, 255, 174, 0.35),
-    0 0 14px rgba(30, 201, 96, 0.14),
-    0 8px 20px rgba(0, 0, 0, 0.55);
-  border-radius: 6px;
-  padding: 18px 16px 16px 16px;
-  margin-bottom: 18px;
+    inset 0 0 28px rgba(24, 185, 86, 0.08),
+    inset 0 1px 0 rgba(125, 255, 174, 0.25),
+    0 10px 24px rgba(0, 0, 0, 0.6);
+  border-radius: 8px;
+  padding: 16px 15px 15px 15px;
+  margin-bottom: 16px;
 }
+
+/* 工業四角微鉚釘裝飾 */
+.sdv-box::before,
+.sdv-box::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #8f846b, #2b271f);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.85);
+  pointer-events: none;
+}
+.sdv-box::before { left: 7px; }
+.sdv-box::after { right: 7px; }
 
 .sdv-box.captain-box {
   border-color: var(--vault-gold);
   box-shadow:
-    inset 0 0 24px rgba(245, 202, 60, 0.1),
-    inset 0 1px 0 rgba(255, 232, 138, 0.45),
-    0 0 16px rgba(245, 202, 60, 0.18),
-    0 8px 20px rgba(0, 0, 0, 0.55);
+    inset 0 0 24px rgba(232, 184, 56, 0.1),
+    inset 0 1px 0 rgba(255, 228, 132, 0.4),
+    0 0 18px rgba(232, 184, 56, 0.14),
+    0 10px 24px rgba(0, 0, 0, 0.6);
 }
 
 .sdv-card {
-  background: rgba(9, 23, 16, 0.92);
-  border: 1.5px solid rgba(61, 255, 133, 0.4);
-  box-shadow: inset 0 0 12px rgba(61, 255, 133, 0.06);
-  border-radius: 5px;
+  background: rgba(9, 19, 13, 0.9);
+  border: 1.5px solid rgba(61, 255, 133, 0.32);
+  box-shadow: inset 0 0 12px rgba(61, 255, 133, 0.05);
+  border-radius: 6px;
   padding: 13px;
   margin-bottom: 11px;
-}
-
-.sdv-subpanel {
-  background: rgba(14, 34, 56, 0.58);
-  border: 1.5px solid rgba(93, 169, 240, 0.45);
-  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.35);
-  border-radius: 5px;
-  padding: 11px;
 }
 
 /* Buttons */
 .sdv-btn {
   font-family: 'DotGothic16', 'Share Tech Mono', "Microsoft JhengHei", sans-serif;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: bold;
-  background: linear-gradient(180deg, #163b28 0%, #0e281b 100%);
+  background: linear-gradient(180deg, #1b3626 0%, #102418 100%);
   color: var(--pip-green);
-  border: 2px solid var(--pip-green-mid);
+  border: 1.5px solid var(--pip-green-mid);
   box-shadow:
-    inset 0 1px 0 rgba(120, 255, 175, 0.3),
-    0 3px 0 #04120a;
+    inset 0 1px 0 rgba(130, 255, 180, 0.28),
+    0 3px 0 #05120a;
   padding: 8px 13px;
+  min-height: 38px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: 4px;
+  border-radius: 5px;
   text-decoration: none;
-  transition: transform 0.06s, filter 0.12s, box-shadow 0.12s;
-  line-height: 1.3;
+  transition: transform 0.06s, filter 0.12s, box-shadow 0.12s, border-color 0.12s;
+  line-height: 1.25;
 }
 .sdv-btn:hover {
   filter: brightness(1.12);
-  box-shadow: inset 0 1px 0 rgba(140, 255, 185, 0.45), 0 0 10px var(--pip-green-glow), 0 3px 0 #04120a;
+  box-shadow: inset 0 1px 0 rgba(145, 255, 190, 0.45), 0 0 10px var(--pip-green-glow), 0 3px 0 #05120a;
 }
 .sdv-btn:active {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #04120a;
+  box-shadow: 0 1px 0 #05120a;
 }
 
 .sdv-btn-gold {
-  background: linear-gradient(180deg, #f8d452 0%, #d49612 100%);
-  color: #141004;
-  border-color: #ffe885;
-  box-shadow: inset 0 1px 0 #fff7c2, 0 3px 0 #4d3200;
+  background: linear-gradient(180deg, #f2c94c 0%, #c48814 100%);
+  color: #161104;
+  border-color: #ffe896;
+  box-shadow: inset 0 1px 0 #fff5be, 0 3px 0 #472e00;
 }
 
 .sdv-btn-green {
-  background: linear-gradient(180deg, #2be374 0%, #149646 100%);
+  background: linear-gradient(180deg, #34e077 0%, #168f44 100%);
   color: #04170c;
-  border-color: #7affaf;
-  box-shadow: inset 0 1px 0 #bdffd6, 0 3px 0 #063015;
+  border-color: #85ffb5;
+  box-shadow: inset 0 1px 0 #c6ffdc, 0 3px 0 #062b14;
 }
 
 .sdv-btn-blue {
-  background: linear-gradient(180deg, #2d6db8 0%, #19447a 100%);
-  color: #eef7ff;
-  border-color: #6ab0ff;
-  box-shadow: inset 0 1px 0 #a3d0ff, 0 3px 0 #091d36;
+  background: linear-gradient(180deg, #255a7a 0%, #163a52 100%);
+  color: #d8f4ff;
+  border-color: #54c6eb;
+  box-shadow: inset 0 1px 0 #9ce4ff, 0 3px 0 #0a1f2e;
 }
 
 .sdv-btn-sm {
-  padding: 5px 10px;
-  font-size: 14px;
+  padding: 6px 10px;
+  min-height: 33px;
+  font-size: 13.5px;
 }
 
 .container {
-  max-width: 720px;
+  max-width: 760px;
   margin: 0 auto;
-  padding: 14px 12px 14px 12px;
+  padding: 12px 12px 16px 12px;
 }
 
 /* =========================================================================
-   TOP VAULT-TEC HUD HEADER
+   TOP PIP-BOY 3000 INDUSTRIAL STEEL HUD HEADER
    ========================================================================= */
 .hud-header {
   background:
     repeating-linear-gradient(
       -45deg,
-      rgba(245, 202, 60, 0.06) 0px,
-      rgba(245, 202, 60, 0.06) 8px,
-      transparent 8px,
-      transparent 16px
+      rgba(232, 184, 56, 0.05) 0px,
+      rgba(232, 184, 56, 0.05) 7px,
+      transparent 7px,
+      transparent 14px
     ),
-    linear-gradient(180deg, #163b66 0%, #0d233d 100%);
+    linear-gradient(180deg, var(--steel-casing-top) 0%, var(--steel-casing-mid) 70%, var(--steel-casing-dark) 100%);
   border-bottom: 3px solid var(--vault-gold);
   box-shadow:
-    inset 0 2px 0 rgba(125, 185, 255, 0.3),
-    0 4px 16px rgba(0, 0, 0, 0.65);
-  padding: 9px 12px;
+    inset 0 1px 0 rgba(255, 232, 165, 0.16),
+    0 5px 18px rgba(0, 0, 0, 0.72);
+  padding: 8px 12px;
   position: sticky;
   top: 0;
   z-index: 50;
 }
 
 .hud-top {
-  max-width: 720px;
+  max-width: 760px;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -207,16 +229,22 @@ body {
   cursor: pointer;
   min-width: 0;
   flex: 1;
+  padding: 2px 4px;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+.player-badge:hover {
+  background: rgba(232, 184, 56, 0.08);
 }
 
 .avatar-frame {
-  width: 56px;
-  height: 56px;
-  background: radial-gradient(circle, #183d28 0%, #091810 100%);
-  border: 2.5px solid var(--vault-gold);
-  outline: 2px solid #06101c;
-  box-shadow: 0 0 10px rgba(61, 255, 133, 0.28);
-  border-radius: 5px;
+  width: 52px;
+  height: 52px;
+  background: radial-gradient(circle, #183623 0%, #09130c 100%);
+  border: 2px solid var(--vault-gold);
+  outline: 2px solid #0d0c09;
+  box-shadow: 0 0 10px rgba(61, 255, 133, 0.25);
+  border-radius: 6px;
   overflow: hidden;
   flex-shrink: 0;
   display: flex;
@@ -233,40 +261,50 @@ body {
   display: block;
 }
 
-.player-info { min-width: 0; }
+.player-info { min-width: 0; flex: 1; }
 
 .player-info h1 {
   margin: 0;
-  font-size: 18.5px;
-  color: var(--vault-gold);
-  text-shadow: 0 0 8px rgba(245, 202, 60, 0.35), 2px 2px 0 #071321;
+  font-size: 18px;
+  color: var(--vault-gold-bright);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
 }
 
+.switch-hint {
+  font-size: 11px;
+  color: #b7ad93;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(232, 184, 56, 0.35);
+  padding: 0 6px;
+  border-radius: 3px;
+  font-weight: normal;
+}
+
 .player-info .sub {
-  font-size: 13.5px;
-  color: #bcebd0;
+  font-size: 13px;
+  color: #b4dfc3;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .sync-pill {
-  font-size: 11.5px;
-  padding: 1px 7px;
+  font-size: 11px;
+  padding: 1px 6px;
   border-radius: 3px;
-  border: 1.5px solid currentColor;
+  border: 1px solid currentColor;
   display: inline-flex;
   align-items: center;
   gap: 3px;
   text-shadow: none;
   font-weight: bold;
 }
-.sync-online { background: rgba(20, 94, 46, 0.85); color: #69ffa3; }
-.sync-local { background: rgba(74, 52, 8, 0.85); color: #ffe066; }
+.sync-online { background: rgba(16, 94, 46, 0.85); color: #69ffa3; }
+.sync-local { background: rgba(68, 52, 14, 0.85); color: #f7d972; }
 
 .hud-right {
   display: flex;
@@ -276,15 +314,15 @@ body {
 }
 
 .captain-header-btn {
-  background: linear-gradient(180deg, #fae06b 0%, #d49612 100%);
+  background: linear-gradient(180deg, #f5cf5b 0%, #c48814 100%);
   color: #171204;
-  border: 2px solid #fff0a8;
-  box-shadow: 0 3px 0 #4d3200;
+  border: 1.5px solid #ffeba0;
+  box-shadow: 0 3px 0 #472e00;
   padding: 7px 11px;
   font-family: 'DotGothic16', sans-serif;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: bold;
-  border-radius: 4px;
+  border-radius: 5px;
   cursor: pointer;
   display: none;
 }
@@ -298,11 +336,11 @@ body {
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
 .section-title {
-  margin: 0 0 13px 0;
-  font-size: 20px;
+  margin: 0 0 12px 0;
+  font-size: 19px;
   color: var(--pip-green);
-  text-shadow: 0 0 10px rgba(61, 255, 133, 0.35);
-  border-bottom: 2px solid rgba(61, 255, 133, 0.38);
+  text-shadow: 0 0 10px rgba(61, 255, 133, 0.3);
+  border-bottom: 2px solid rgba(61, 255, 133, 0.32);
   padding-bottom: 7px;
   display: flex;
   justify-content: space-between;
@@ -312,37 +350,76 @@ body {
 }
 
 .wood-badge {
-  background: rgba(27, 75, 138, 0.85);
-  color: #fff3bd;
+  background: rgba(44, 40, 31, 0.92);
+  color: var(--vault-gold-bright);
   border: 1.5px solid var(--vault-gold);
-  font-size: 13px;
+  font-size: 12.5px;
   padding: 2px 9px;
   border-radius: 4px;
   font-weight: bold;
 }
 .wood-badge.captain {
-  background: #b8840a;
-  color: #0e0a00;
-  border-color: #ffea94;
+  background: linear-gradient(180deg, #e8b838 0%, #b8840a 100%);
+  color: #140f02;
+  border-color: #ffec9e;
 }
 
 /* =========================================================================
-   VIEW 0: THREE.JS VAULT-TEC ATRIUM (3D 避難所大廳)
+   QUICK ROUTE BANNER (一日任務進度快覽條)
+   ========================================================================= */
+.route-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0 6px 0;
+  margin-bottom: 12px;
+  scrollbar-width: thin;
+}
+.route-chip {
+  flex-shrink: 0;
+  background: rgba(24, 23, 18, 0.92);
+  border: 1.5px solid rgba(232, 184, 56, 0.42);
+  border-radius: 5px;
+  padding: 5px 9px;
+  font-size: 12.5px;
+  color: #eadfc4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s;
+}
+.route-chip:hover {
+  border-color: var(--pip-green);
+  background: rgba(18, 40, 26, 0.92);
+}
+.route-chip b {
+  color: var(--vault-gold);
+  font-family: 'Share Tech Mono', monospace;
+}
+
+/* =========================================================================
+   VIEW 0: THREE.JS RED ROCKET GARAGE 3D LOBBY
    ========================================================================= */
 .tavern-stage-shell {
   position: relative;
   width: 100%;
-  height: 470px;
-  background: #06100b;
-  border: 3px solid var(--vault-gold);
-  border-radius: 6px;
+  height: 480px;
+  background: #14120d;
+  border: 2.5px solid var(--vault-gold);
+  border-radius: 7px;
   overflow: hidden;
-  box-shadow: inset 0 0 28px rgba(0,0,0,0.8), 0 0 16px rgba(61, 255, 133, 0.16);
-  margin-bottom: 12px;
+  box-shadow: inset 0 0 28px rgba(0,0,0,0.85), 0 0 18px rgba(232, 184, 56, 0.16);
+  margin-bottom: 11px;
   touch-action: none;
+  transition: height 0.22s ease;
+}
+.tavern-stage-shell.expanded {
+  height: min(74vh, 660px);
 }
 @media (max-width: 520px) {
-  .tavern-stage-shell { height: 420px; }
+  .tavern-stage-shell { height: 410px; }
+  .tavern-stage-shell.expanded { height: 68vh; }
 }
 
 #tavern-canvas-wrap {
@@ -357,23 +434,67 @@ body {
   left: 8px;
   right: 8px;
   display: flex;
-  justify-content: center;
-  align-items: center;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
   pointer-events: none;
   z-index: 10;
 }
 
 .tavern-hint-pill {
-  background: rgba(6, 20, 13, 0.88);
+  background: rgba(16, 15, 11, 0.86);
   color: var(--pip-green);
-  border: 1.5px solid var(--pip-green-mid);
-  border-radius: 4px;
-  padding: 4px 11px;
-  font-size: 13px;
+  border: 1.5px solid rgba(61, 255, 133, 0.55);
+  border-radius: 5px;
+  padding: 4px 10px;
+  font-size: 12.5px;
   font-weight: bold;
-  max-width: 100%;
-  text-align: center;
-  box-shadow: 0 0 10px rgba(61, 255, 133, 0.25);
+  max-width: calc(100% - 118px);
+  line-height: 1.35;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+}
+
+.tavern-tools-bar {
+  display: flex;
+  gap: 5px;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+
+.stage-tool-btn {
+  background: rgba(28, 25, 19, 0.9);
+  color: var(--vault-gold-bright);
+  border: 1.5px solid rgba(232, 184, 56, 0.65);
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-family: 'DotGothic16', sans-serif;
+  font-size: 12.5px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.55);
+  transition: filter 0.12s, transform 0.08s;
+}
+.stage-tool-btn:hover { filter: brightness(1.15); border-color: var(--pip-green); color: var(--pip-green); }
+.stage-tool-btn:active { transform: translateY(1px); }
+
+.tavern-loading-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(14, 13, 10, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  z-index: 20;
+  color: var(--pip-green);
+  font-size: 15px;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.tavern-loading-veil.hidden {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .tavern-overlay-controls {
@@ -391,13 +512,13 @@ body {
 #tavern-interact-btn {
   pointer-events: auto;
   display: none;
-  font-size: 16px;
-  padding: 10px 18px;
+  font-size: 15.5px;
+  padding: 9px 18px;
   animation: pipPulse 1.5s infinite;
 }
 @keyframes pipPulse {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.04); }
+  50% { transform: scale(1.035); }
 }
 
 .floating-joy-base {
@@ -407,9 +528,9 @@ body {
   margin-left: -48px;
   margin-top: -48px;
   border-radius: 50%;
-  background: rgba(61, 255, 133, 0.14);
-  border: 2.5px solid rgba(61, 255, 133, 0.65);
-  box-shadow: 0 0 14px rgba(61, 255, 133, 0.35);
+  background: rgba(232, 184, 56, 0.14);
+  border: 2.5px solid rgba(232, 184, 56, 0.72);
+  box-shadow: 0 0 14px rgba(232, 184, 56, 0.32);
   pointer-events: none;
   display: none;
   z-index: 15;
@@ -423,37 +544,69 @@ body {
   margin-left: -20px;
   margin-top: -20px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #b8ffd2, #1ec960);
-  border: 2px solid #04170c;
-  box-shadow: 0 0 8px rgba(61, 255, 133, 0.6);
+  background: radial-gradient(circle at 35% 35%, #ffe999, #c98f18);
+  border: 2px solid #1a150a;
+  box-shadow: 0 0 8px rgba(232, 184, 56, 0.65);
   pointer-events: none;
 }
+
+/* 機庫一鍵導覽捷徑列 */
+.garage-warp-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.warp-chip {
+  flex: 1 1 auto;
+  min-width: 112px;
+  background: linear-gradient(180deg, #25221b 0%, #171510 100%);
+  border: 1.5px solid rgba(232, 184, 56, 0.45);
+  color: #efe2be;
+  font-family: 'DotGothic16', "Microsoft JhengHei", sans-serif;
+  font-size: 13px;
+  font-weight: bold;
+  padding: 7px 9px;
+  border-radius: 5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: border-color 0.12s, background 0.12s, transform 0.06s;
+}
+.warp-chip:hover {
+  border-color: var(--pip-green);
+  color: var(--pip-green);
+  background: linear-gradient(180deg, #1b3122 0%, #101f15 100%);
+}
+.warp-chip:active { transform: translateY(1px); }
 
 .adventure-portal-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 10px;
 }
-@media (min-width: 540px) {
-  .adventure-portal-grid { grid-template-columns: 1fr 1fr; }
+@media (min-width: 560px) {
+  .adventure-portal-grid { grid-template-columns: 1.35fr 1fr; }
 }
 .portal-card {
-  background: rgba(9, 23, 16, 0.92);
-  border: 2px solid var(--pip-green-mid);
+  background: rgba(14, 19, 14, 0.92);
+  border: 1.5px solid rgba(61, 255, 133, 0.35);
   border-radius: 6px;
   padding: 12px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
+  gap: 9px;
 }
 .portal-card.osaka-active {
   border-color: var(--vault-gold);
-  background: linear-gradient(180deg, rgba(27, 75, 138, 0.36) 0%, rgba(10, 24, 17, 0.95) 100%);
+  background: linear-gradient(180deg, rgba(64, 51, 20, 0.32) 0%, rgba(12, 19, 14, 0.96) 100%);
 }
 .portal-card.future-portal {
-  border-color: var(--vault-blue-light);
-  background: linear-gradient(180deg, rgba(20, 48, 82, 0.45) 0%, rgba(10, 20, 32, 0.95) 100%);
+  border-color: rgba(84, 198, 235, 0.55);
+  background: linear-gradient(180deg, rgba(18, 42, 56, 0.36) 0%, rgba(11, 17, 22, 0.96) 100%);
 }
 
 /* =========================================================================
@@ -461,14 +614,14 @@ body {
    ========================================================================= */
 .sprite-plaza {
   background:
-    linear-gradient(90deg, rgba(61, 255, 133, 0.06) 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(0deg, rgba(61, 255, 133, 0.06) 1px, transparent 1px) 0 0 / 24px 24px,
-    radial-gradient(circle at 50% 45%, #163626 0%, #091710 100%);
-  border: 2px solid var(--pip-green-mid);
-  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.65);
+    linear-gradient(90deg, rgba(61, 255, 133, 0.05) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(0deg, rgba(61, 255, 133, 0.05) 1px, transparent 1px) 0 0 / 24px 24px,
+    radial-gradient(circle at 50% 45%, #192b1e 0%, #0b140e 100%);
+  border: 1.5px solid rgba(61, 255, 133, 0.45);
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.68);
   border-radius: 6px;
   padding: 14px 10px 12px 10px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .sprite-roster {
@@ -478,8 +631,8 @@ body {
 }
 
 .sprite-tile {
-  background: rgba(11, 28, 20, 0.88);
-  border: 2px solid rgba(61, 255, 133, 0.38);
+  background: rgba(15, 24, 18, 0.9);
+  border: 2px solid rgba(61, 255, 133, 0.3);
   border-radius: 6px;
   padding: 10px 6px 8px 6px;
   text-align: center;
@@ -493,14 +646,14 @@ body {
 }
 .sprite-tile:hover {
   border-color: var(--pip-green);
-  background: rgba(17, 45, 31, 0.94);
+  background: rgba(20, 38, 26, 0.94);
 }
 .sprite-tile.selected {
-  background: linear-gradient(180deg, rgba(27, 75, 138, 0.48) 0%, rgba(15, 42, 28, 0.96) 100%);
+  background: linear-gradient(180deg, rgba(68, 55, 22, 0.52) 0%, rgba(16, 36, 23, 0.96) 100%);
   border-color: var(--vault-gold);
   box-shadow:
-    0 0 0 2px rgba(245, 202, 60, 0.45),
-    0 0 16px rgba(61, 255, 133, 0.25);
+    0 0 0 2px rgba(232, 184, 56, 0.4),
+    0 0 16px rgba(61, 255, 133, 0.22);
   transform: translateY(-2px);
 }
 
@@ -509,10 +662,10 @@ body {
   top: -11px;
   left: 50%;
   transform: translateX(-50%);
-  color: var(--vault-gold);
-  font-size: 15px;
+  color: var(--vault-gold-bright);
+  font-size: 14px;
   line-height: 1;
-  text-shadow: 0 0 6px rgba(245, 202, 60, 0.75);
+  text-shadow: 0 0 6px rgba(232, 184, 56, 0.8);
   animation: arrow-bob 0.75s ease-in-out infinite;
 }
 @keyframes arrow-bob {
@@ -548,7 +701,7 @@ body {
   width: 40px;
   height: 9px;
   border-radius: 50%;
-  background: rgba(61, 255, 133, 0.25);
+  background: rgba(61, 255, 133, 0.22);
 }
 
 .sprite-walker {
@@ -566,14 +719,14 @@ body {
 .sprite-name {
   font-size: 16px;
   font-weight: bold;
-  color: var(--vault-gold);
+  color: var(--vault-gold-bright);
   line-height: 1.25;
   margin-top: 2px;
 }
 
 .presence-pill {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: bold;
   padding: 1px 7px;
   border-radius: 10px;
@@ -588,13 +741,13 @@ body {
   color: #8affb7;
 }
 .presence-pill.offline {
-  background: rgba(30, 48, 39, 0.7);
-  border-color: #496e59;
-  color: #8ab39a;
+  background: rgba(34, 42, 36, 0.75);
+  border-color: #4f6656;
+  color: #93b09c;
 }
 .presence-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   display: inline-block;
   flex-shrink: 0;
@@ -604,7 +757,7 @@ body {
   box-shadow: 0 0 7px var(--pip-green);
   animation: dot-pulse 1.5s infinite;
 }
-.presence-pill.offline .presence-dot { background: #5a7d68; }
+.presence-pill.offline .presence-dot { background: #627d6b; }
 @keyframes dot-pulse {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.45; transform: scale(0.85); }
@@ -613,7 +766,7 @@ body {
 /* =========================================================================
    PARTY BOTTOM: VAULT DWELLER DOSSIER CARD
    ========================================================================= */
-.profile-pop { animation: profileReveal 0.22s ease-out; }
+.profile-pop { animation: profileReveal 0.2s ease-out; }
 @keyframes profileReveal {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
@@ -621,14 +774,14 @@ body {
 
 .dialogue-hero {
   display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  background: linear-gradient(180deg, rgba(16, 38, 27, 0.94) 0%, rgba(8, 20, 14, 0.96) 100%);
+  gap: 15px;
+  align-items: stretch;
+  background: linear-gradient(180deg, rgba(24, 30, 22, 0.94) 0%, rgba(11, 18, 13, 0.96) 100%);
   border: 2px solid var(--vault-gold);
-  box-shadow: inset 0 0 18px rgba(61, 255, 133, 0.08);
+  box-shadow: inset 0 0 18px rgba(232, 184, 56, 0.06);
   border-radius: 6px;
-  padding: 14px;
-  margin-bottom: 14px;
+  padding: 13px;
+  margin-bottom: 12px;
 }
 @media (max-width: 540px) {
   .dialogue-hero { flex-direction: column; align-items: center; }
@@ -639,7 +792,7 @@ body {
   flex-direction: column;
   align-items: center;
   flex-shrink: 0;
-  width: 240px;
+  width: 235px;
 }
 @media (max-width: 540px) {
   .dialogue-portrait-col { width: 100%; max-width: 360px; }
@@ -648,10 +801,10 @@ body {
 .sdv-portrait-box {
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: #07120d;
-  border: 2.5px solid var(--vault-gold);
-  outline: 2px solid #040c08;
-  box-shadow: 0 0 14px rgba(245, 202, 60, 0.22);
+  background: #0d120e;
+  border: 2px solid var(--vault-gold);
+  outline: 2px solid #090b08;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
   border-radius: 5px;
   overflow: hidden;
 }
@@ -667,13 +820,13 @@ body {
   margin-top: 7px;
   width: 100%;
   text-align: center;
-  background: linear-gradient(180deg, #1f5899 0%, #11345e 100%);
-  color: var(--vault-gold);
-  text-shadow: 1px 1px 0 #071526;
-  border: 2px solid var(--vault-gold);
+  background: linear-gradient(180deg, #352f23 0%, #1d1a14 100%);
+  color: var(--vault-gold-bright);
+  text-shadow: 1px 1px 0 #090806;
+  border: 1.5px solid var(--vault-gold);
   border-radius: 4px;
   padding: 4px 8px;
-  font-size: 18px;
+  font-size: 17.5px;
   font-weight: bold;
 }
 
@@ -681,67 +834,53 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 10px;
   min-width: 0;
   width: 100%;
 }
 
 .dialogue-speech {
-  background: rgba(6, 18, 12, 0.9);
-  border: 1.5px solid rgba(61, 255, 133, 0.45);
+  background: rgba(8, 19, 13, 0.92);
+  border: 1.5px solid rgba(61, 255, 133, 0.36);
   border-left: 4px solid var(--pip-green);
-  border-radius: 4px;
+  border-radius: 5px;
   padding: 10px 12px;
-  font-size: 16px;
+  font-size: 15.5px;
   color: #e4ffee;
 }
 
-.special-bar {
-  font-family: 'Share Tech Mono', 'DotGothic16', monospace;
-  font-size: 13.5px;
-  color: var(--vault-gold);
-  background: rgba(245, 202, 60, 0.1);
-  border: 1px dashed rgba(245, 202, 60, 0.55);
-  border-radius: 4px;
-  padding: 5px 9px;
-  letter-spacing: 0.6px;
-}
-
-.role-tag {
-  font-size: 13.5px;
-  background: var(--vault-blue);
-  color: #fff6cf;
-  border: 1.5px solid var(--vault-gold);
-  padding: 2px 8px;
-  border-radius: 4px;
-  display: inline-block;
-  font-weight: bold;
+.dialogue-quick-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .profile-detail-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 @media (min-width: 520px) {
   .profile-detail-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 .profile-stat-card {
-  background: rgba(9, 23, 16, 0.92);
-  border: 1.5px solid rgba(61, 255, 133, 0.45);
-  border-radius: 5px;
-  padding: 11px;
+  background: rgba(11, 21, 15, 0.92);
+  border: 1.5px solid rgba(61, 255, 133, 0.38);
+  border-radius: 6px;
+  padding: 11px 12px;
   cursor: pointer;
-  transition: transform 0.08s, border-color 0.12s;
+  transition: transform 0.08s, border-color 0.14s, background 0.14s;
 }
 .profile-stat-card:hover {
   border-color: var(--vault-gold);
+  background: rgba(20, 30, 22, 0.95);
 }
-.profile-stat-card:active { transform: translateY(2px); }
+.profile-stat-card:active { transform: translateY(1px); }
 .profile-stat-card .st-head {
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--ink-muted);
   font-weight: bold;
   display: flex;
@@ -749,160 +888,37 @@ body {
   align-items: center;
 }
 .profile-stat-card .st-val {
-  font-size: 19px;
+  font-size: 18.5px;
   font-weight: bold;
   color: var(--pip-green);
   margin-top: 3px;
 }
 .profile-stat-card .st-sub {
-  font-size: 13.5px;
-  color: #a6d6b8;
+  font-size: 13px;
+  color: #a9d6b9;
   margin-top: 4px;
+}
+
+.compact-sync-bar {
+  margin-top: 8px;
+  padding: 8px 11px;
+  border-radius: 5px;
+  background: rgba(24, 22, 17, 0.85);
+  border: 1px dashed rgba(232, 184, 56, 0.38);
+  font-size: 13px;
+  color: #b7c4b4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* =========================================================================
    OVERSEER COMMAND CENTER (領隊總覽頁)
    ========================================================================= */
-.alert-card {
-  background: rgba(143, 29, 20, 0.25);
-  border: 2px solid var(--vault-red);
-  border-radius: 5px;
-  padding: 11px 13px;
-  margin-bottom: 10px;
-}
-.alert-card.ok {
-  background: rgba(16, 94, 46, 0.28);
-  border-color: var(--pip-green);
-}
-.captain-member-card {
-  background: rgba(9, 23, 16, 0.92);
-  border: 2px solid rgba(61, 255, 133, 0.45);
-  border-radius: 6px;
-  padding: 12px;
-  margin-bottom: 11px;
-}
-.captain-member-card.has-issue {
-  border-color: var(--vault-amber);
-}
-.missing-tag {
-  display: inline-block;
-  background: rgba(143, 29, 20, 0.45);
-  border: 1.5px solid var(--vault-red);
-  color: #ffb8b3;
-  font-size: 13px;
-  font-weight: bold;
-  padding: 2px 7px;
-  border-radius: 4px;
-  margin: 3px 4px 2px 0;
-}
-.ok-tag {
-  display: inline-block;
-  background: rgba(16, 94, 46, 0.65);
-  border: 1.5px solid var(--pip-green);
-  color: #9effc2;
-  font-size: 13px;
-  font-weight: bold;
-  padding: 2px 8px;
-  border-radius: 4px;
-}
-
-/* Pip-Boy HP / Progress Bar */
-.sdv-bar-wrap {
-  background: #040d08;
-  border: 1.5px solid var(--pip-green-mid);
-  height: 14px;
-  border-radius: 3px;
-  margin-top: 6px;
-  overflow: hidden;
-  box-shadow: inset 0 0 6px rgba(0,0,0,0.8);
-}
-.sdv-bar-fill {
-  background: linear-gradient(90deg, #18a850 0%, #4dff91 100%);
-  box-shadow: 0 0 10px rgba(61, 255, 133, 0.55);
-  height: 100%;
-  transition: width 0.3s ease;
-}
-
-/* =========================================================================
-   INPUTS & CHECKLIST
-   ========================================================================= */
-.todo-add-row {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.sdv-input, .sdv-select {
-  background: #06120c;
-  border: 1.5px solid var(--pip-green-mid);
-  color: var(--ink-main);
-  font-family: 'DotGothic16', 'Share Tech Mono', "Microsoft JhengHei", sans-serif;
-  font-size: 16px;
-  padding: 9px 11px;
-  border-radius: 4px;
-  width: 100%;
-}
-.sdv-input:focus, .sdv-select:focus {
-  outline: none;
-  border-color: var(--vault-gold);
-  box-shadow: 0 0 8px rgba(245, 202, 60, 0.35);
-}
-.sdv-input::placeholder { color: #538064; }
-
-.check-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: rgba(11, 27, 19, 0.92);
-  border: 1.5px solid rgba(61, 255, 133, 0.4);
-  padding: 10px 11px;
-  margin-bottom: 9px;
-  border-radius: 5px;
-  gap: 10px;
-  font-size: 16px;
-}
-.check-item.done {
-  background: rgba(8, 19, 13, 0.72);
-  border-color: rgba(61, 255, 133, 0.2);
-  opacity: 0.72;
-}
-.check-item.done .item-text {
-  text-decoration: line-through;
-  color: #699479;
-}
-.check-label {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  cursor: pointer;
-  flex: 1;
-}
-.sdv-checkbox {
-  width: 22px;
-  height: 22px;
-  accent-color: var(--pip-green);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.icon-action-btn {
-  background: rgba(20, 48, 34, 0.9);
-  border: 1.5px solid rgba(61, 255, 133, 0.45);
-  color: var(--pip-green);
-  font-family: 'DotGothic16', sans-serif;
-  padding: 4px 10px;
-  cursor: pointer;
-  border-radius: 4px;
-  font-size: 14px;
-  font-weight: bold;
-}
-.icon-action-btn:hover { border-color: var(--vault-gold); color: var(--vault-gold); }
-
-/* =========================================================================
-   TREASURE CHEST (DOMESTIC NT$ CAPS & LOOT)
-   ========================================================================= */
 .fw-mini-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 4px;
+  width: 44px;
+  height: 44px;
+  border-radius: 5px;
   border: 1.5px solid var(--vault-gold);
   object-fit: cover;
   object-position: 50% 22%;
@@ -916,181 +932,237 @@ body {
   margin-bottom: 12px;
 }
 .loot-stat-box {
-  background: rgba(9, 23, 16, 0.92);
-  border: 1.5px solid rgba(61, 255, 133, 0.4);
-  border-radius: 5px;
-  padding: 9px 6px;
+  background: rgba(11, 21, 15, 0.92);
+  border: 1.5px solid rgba(61, 255, 133, 0.35);
+  border-radius: 6px;
+  padding: 10px 8px;
   text-align: center;
 }
-.loot-stat-box .k { font-size: 13px; color: var(--ink-muted); font-weight: bold; }
-.loot-stat-box .v { font-size: 18.5px; font-weight: bold; color: var(--pip-green); margin-top: 2px; }
-.loot-stat-box .subv { font-size: 12.5px; color: #90bfa2; }
+.loot-stat-box .k { font-size: 12.5px; color: var(--ink-muted); font-weight: bold; }
+.loot-stat-box .v { font-size: 19px; font-weight: bold; color: var(--pip-green); margin-top: 2px; }
+.loot-stat-box .subv { font-size: 12.5px; color: #95bfa4; }
 
-.loot-form {
-  background: rgba(16, 40, 29, 0.82);
-  border: 2px solid rgba(245, 202, 60, 0.55);
-  border-radius: 5px;
-  padding: 13px;
-  margin-bottom: 12px;
+.alert-card {
+  background: rgba(125, 29, 21, 0.28);
+  border: 1.5px solid var(--vault-red);
+  border-radius: 6px;
+  padding: 11px 13px;
+  margin-bottom: 11px;
 }
-.status-toggle-group {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.status-choice-btn {
-  font-family: 'DotGothic16', sans-serif;
-  font-size: 16px;
-  font-weight: bold;
-  padding: 8px 10px;
-  border-radius: 4px;
-  border: 1.5px solid rgba(61, 255, 133, 0.35);
-  background: #081710;
-  color: var(--ink-muted);
-  cursor: pointer;
-}
-.status-choice-btn.active-planned {
-  background: linear-gradient(180deg, #f8d452 0%, #d49612 100%);
-  border-color: #fff2aa;
-  color: #171204;
-}
-.status-choice-btn.active-bought {
-  background: linear-gradient(180deg, #2ee377 0%, #149646 100%);
-  border-color: #99ffc2;
-  color: #04170c;
-}
-
-.form-2col {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-  margin-top: 9px;
-}
-.field-label {
-  display: block;
-  font-size: 13.5px;
-  color: var(--vault-gold);
-  margin-bottom: 4px;
-  font-weight: bold;
-}
-
-.filter-pills {
-  display: flex;
-  gap: 7px;
-  overflow-x: auto;
-  padding-bottom: 6px;
-  margin-bottom: 10px;
-}
-.filter-pill {
-  background: #081710;
-  border: 1.5px solid rgba(61, 255, 133, 0.38);
-  color: var(--ink-muted);
-  font-family: 'DotGothic16', sans-serif;
-  font-size: 14.5px;
-  padding: 6px 12px;
-  border-radius: 4px;
-  cursor: pointer;
-  white-space: nowrap;
-  font-weight: bold;
-}
-.filter-pill.active {
-  background: var(--vault-blue);
-  border-color: var(--vault-gold);
-  color: var(--vault-gold);
-}
-
-.loot-item {
-  background: rgba(9, 23, 16, 0.92);
-  border: 1.5px solid rgba(61, 255, 133, 0.4);
-  border-radius: 5px;
-  padding: 12px;
-  margin-bottom: 10px;
-}
-.loot-item.planned {
-  border-style: dashed;
-  border-color: var(--vault-gold);
-}
-.loot-item.bought {
+.alert-card.ok {
+  background: rgba(16, 94, 46, 0.28);
   border-color: var(--pip-green);
-  background: linear-gradient(180deg, rgba(16, 54, 33, 0.85) 0%, rgba(9, 28, 18, 0.95) 100%);
 }
-.loot-item-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
+.captain-member-card {
+  background: rgba(11, 21, 15, 0.92);
+  border: 1.5px solid rgba(61, 255, 133, 0.38);
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 11px;
 }
-.loot-title {
-  font-size: 17.5px;
+.captain-member-card.has-issue {
+  border-color: var(--vault-amber);
+}
+.missing-tag {
+  display: inline-block;
+  background: rgba(125, 29, 21, 0.45);
+  border: 1px solid var(--vault-red);
+  color: #ffc2bc;
+  font-size: 12.5px;
   font-weight: bold;
-  color: #e8fff0;
-  word-break: break-word;
-}
-.loot-meta-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 7px;
-}
-.mini-tag {
-  font-size: 13px;
-  padding: 3px 8px;
+  padding: 2px 7px;
   border-radius: 4px;
-  border: 1px solid rgba(61, 255, 133, 0.45);
-  background: rgba(16, 48, 30, 0.7);
-  color: #bfffd8;
-  font-weight: bold;
+  margin: 3px 4px 2px 0;
 }
-.mini-tag.price { background: rgba(245, 202, 60, 0.16); border-color: var(--vault-gold); color: var(--vault-gold); }
-.mini-tag.shop { background: rgba(27, 75, 138, 0.45); border-color: #6ab0ff; color: #cde6ff; }
+.ok-tag {
+  display: inline-block;
+  background: rgba(16, 94, 46, 0.65);
+  border: 1px solid var(--pip-green);
+  color: #9effc2;
+  font-size: 13px;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
 
-.loot-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 7px;
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px dashed rgba(61, 255, 133, 0.25);
-  flex-wrap: wrap;
+/* Pip-Boy HP / Progress Bar */
+.sdv-bar-wrap {
+  background: #060d08;
+  border: 1.5px solid var(--pip-green-mid);
+  height: 14px;
+  border-radius: 4px;
+  margin-top: 6px;
+  overflow: hidden;
+  box-shadow: inset 0 0 6px rgba(0,0,0,0.85);
+}
+.sdv-bar-fill {
+  background: linear-gradient(90deg, #1aa34d 0%, #4dff91 100%);
+  box-shadow: 0 0 10px rgba(61, 255, 133, 0.5);
+  height: 100%;
+  transition: width 0.28s ease;
 }
 
 /* =========================================================================
-   QUEST TIMELINE STYLES
+   INPUTS & GEAR CHECKLIST (含必帶徽章與篩選列)
+   ========================================================================= */
+.todo-add-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.sdv-input {
+  background: #08120c;
+  border: 1.5px solid rgba(61, 255, 133, 0.5);
+  color: var(--ink-main);
+  font-family: 'DotGothic16', 'Share Tech Mono', "Microsoft JhengHei", sans-serif;
+  font-size: 15.5px;
+  padding: 9px 11px;
+  border-radius: 5px;
+  width: 100%;
+}
+.sdv-input:focus {
+  outline: none;
+  border-color: var(--vault-gold);
+  box-shadow: 0 0 8px rgba(232, 184, 56, 0.35);
+}
+.sdv-input::placeholder { color: #5b8269; }
+
+.bag-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 11px;
+}
+.bag-filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.bag-filter-btn {
+  background: rgba(22, 21, 17, 0.9);
+  border: 1.5px solid rgba(138, 176, 150, 0.35);
+  color: #a9c4b1;
+  font-family: 'DotGothic16', "Microsoft JhengHei", sans-serif;
+  font-size: 13px;
+  font-weight: bold;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.bag-filter-btn.active {
+  background: rgba(61, 255, 133, 0.16);
+  border-color: var(--pip-green);
+  color: var(--pip-green);
+}
+
+.check-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(12, 24, 17, 0.92);
+  border: 1.5px solid rgba(61, 255, 133, 0.35);
+  padding: 10px 11px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  gap: 10px;
+  font-size: 15.5px;
+  transition: border-color 0.14s, background 0.14s, opacity 0.14s;
+}
+.check-item.is-critical:not(.done) {
+  border-color: rgba(232, 184, 56, 0.65);
+  background: linear-gradient(90deg, rgba(64, 49, 16, 0.32) 0%, rgba(12, 24, 17, 0.94) 100%);
+}
+.check-item.done {
+  background: rgba(8, 17, 12, 0.72);
+  border-color: rgba(61, 255, 133, 0.18);
+  opacity: 0.7;
+}
+.check-item.done .item-text {
+  text-decoration: line-through;
+  color: #6e947b;
+}
+.check-label {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+.sdv-checkbox {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--pip-green);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.crit-pill {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: bold;
+  color: #1a1302;
+  background: var(--vault-gold);
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+.icon-action-btn {
+  background: rgba(34, 29, 22, 0.85);
+  border: 1.5px solid rgba(170, 150, 115, 0.35);
+  color: #bca88a;
+  font-family: 'DotGothic16', sans-serif;
+  padding: 4px 9px;
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: bold;
+}
+.icon-action-btn:hover { border-color: var(--vault-red); color: var(--vault-red); }
+
+/* =========================================================================
+   QUEST TIMELINE STYLES (可互動打勾進度時間軸)
    ========================================================================= */
 .equip-box {
-  background: rgba(27, 75, 138, 0.28);
-  border: 1.5px solid var(--vault-gold);
-  border-radius: 5px;
-  padding: 11px 13px;
+  background: rgba(48, 39, 18, 0.34);
+  border: 1.5px solid rgba(232, 184, 56, 0.65);
+  border-radius: 6px;
+  padding: 11px 12px;
   margin-bottom: 14px;
 }
 .equip-box h4 {
   margin: 0 0 7px 0;
-  color: var(--vault-gold);
-  font-size: 16px;
+  color: var(--vault-gold-bright);
+  font-size: 15.5px;
 }
 .equip-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 6px;
 }
 .equip-tag {
-  background: rgba(8, 22, 15, 0.9);
-  border: 1px solid var(--pip-green-mid);
+  background: rgba(11, 22, 15, 0.92);
+  border: 1px solid rgba(61, 255, 133, 0.45);
   color: #caffdf;
   padding: 4px 9px;
-  font-size: 14px;
+  font-size: 13.5px;
   border-radius: 4px;
   font-weight: bold;
 }
 
 .timeline-row {
   border-left: 3px solid var(--pip-green-mid);
-  padding-left: 15px;
-  margin-bottom: 15px;
+  padding: 9px 12px 10px 16px;
+  margin-bottom: 11px;
+  margin-left: 8px;
   position: relative;
+  background: rgba(12, 23, 16, 0.72);
+  border-radius: 0 6px 6px 0;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, opacity 0.14s;
+}
+.timeline-row:hover {
+  background: rgba(18, 36, 25, 0.88);
 }
 .timeline-row::before {
   content: "☢";
@@ -1098,53 +1170,84 @@ body {
   background: var(--vault-bg-deep);
   position: absolute;
   left: -10px;
-  top: -2px;
+  top: 10px;
   font-size: 14px;
-  line-height: 1.2;
+  line-height: 1.1;
+}
+.timeline-row.done-step {
+  border-left-color: #2f6b46;
+  opacity: 0.68;
+}
+.timeline-row.done-step::before {
+  content: "✓";
+  color: var(--pip-green);
+  font-weight: bold;
+  left: -8px;
 }
 .time-badge {
-  color: var(--vault-gold);
+  color: var(--vault-gold-bright);
   font-weight: bold;
-  font-size: 16.5px;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.time-badge-left {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
 .time-tag-pill {
-  font-size: 12.5px;
+  font-size: 12px;
   background: rgba(61, 255, 133, 0.14);
   border: 1px solid var(--pip-green-mid);
   color: var(--pip-green);
   padding: 1px 7px;
   border-radius: 3px;
 }
+.step-check-pill {
+  font-size: 11.5px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(138, 176, 150, 0.4);
+  color: #9fc2aa;
+  background: rgba(0, 0, 0, 0.3);
+}
+.timeline-row.done-step .step-check-pill {
+  border-color: var(--pip-green);
+  color: #05170c;
+  background: var(--pip-green);
+  font-weight: bold;
+}
 
 /* =========================================================================
-   BOTTOM PIP-BOY HOTBAR (5 SLOTS)
+   BOTTOM PIP-BOY 3000 STEEL HOTBAR (4 SLOTS + SAFE AREA)
    ========================================================================= */
 .bottom-nav {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  background: linear-gradient(180deg, #163b66 0%, #0b1e36 100%);
+  background: linear-gradient(180deg, var(--steel-casing-top) 0%, var(--steel-casing-mid) 55%, var(--steel-casing-dark) 100%);
   border-top: 3px solid var(--vault-gold);
-  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.7);
-  padding: 7px 6px 9px 6px;
+  box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.78);
+  padding: 7px 6px calc(9px + env(safe-area-inset-bottom, 0px)) 6px;
   z-index: 60;
 }
 .hotbar-inner {
-  max-width: 720px;
+  max-width: 760px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
 }
 .nav-tab {
-  background: linear-gradient(180deg, #0d2117 0%, #07130d 100%);
-  border: 1.5px solid rgba(61, 255, 133, 0.45);
-  color: #9be6b8;
+  background: linear-gradient(180deg, #171f19 0%, #0d140f 100%);
+  border: 1.5px solid rgba(61, 255, 133, 0.35);
+  color: #9ad4b0;
   font-family: 'DotGothic16', "Microsoft JhengHei", sans-serif;
   font-size: 13px;
   font-weight: bold;
@@ -1153,46 +1256,53 @@ body {
   align-items: center;
   justify-content: center;
   gap: 1px;
-  padding: 6px 2px;
-  border-radius: 4px;
+  padding: 6px 2px 5px 2px;
+  border-radius: 5px;
   cursor: pointer;
-  transition: transform 0.08s, border-color 0.12s;
+  transition: transform 0.08s, border-color 0.12s, box-shadow 0.12s;
   position: relative;
 }
-.nav-tab .icon { font-size: 20px; line-height: 1.1; }
+.nav-tab .icon { font-size: 19px; line-height: 1.1; }
+.nav-tab .en-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.8px;
+  opacity: 0.72;
+}
 .nav-tab .slot-num {
   position: absolute;
-  top: 2px;
-  left: 4px;
-  font-size: 8.5px;
-  color: rgba(245, 202, 60, 0.65);
+  top: 3px;
+  left: 5px;
+  font-size: 8px;
+  color: rgba(232, 184, 56, 0.6);
   font-family: 'Press Start 2P', monospace;
 }
 .nav-tab.active {
-  background: linear-gradient(180deg, #1c4a31 0%, #10301e 100%);
+  background: linear-gradient(180deg, #21452d 0%, #11291a 100%);
   border-color: var(--vault-gold);
-  box-shadow: 0 0 12px rgba(61, 255, 133, 0.42), inset 0 0 8px rgba(61, 255, 133, 0.25);
-  color: var(--vault-gold);
-  transform: translateY(-3px);
+  box-shadow: 0 0 12px rgba(61, 255, 133, 0.35), inset 0 0 8px rgba(232, 184, 56, 0.18);
+  color: var(--vault-gold-bright);
+  transform: translateY(-2px);
 }
+.nav-tab.active .en-sub { opacity: 1; color: var(--pip-green); }
 
 /* =========================================================================
-   TOAST, DETAILS & MODAL
+   TOAST & MODAL
    ========================================================================= */
 .toast {
   position: fixed;
-  top: 80px;
+  top: 76px;
   left: 50%;
   transform: translateX(-50%);
-  background: linear-gradient(180deg, #123322 0%, #091d13 100%);
+  background: linear-gradient(180deg, #1a291f 0%, #0e1912 100%);
   border: 2px solid var(--vault-gold);
   color: var(--pip-green);
   font-weight: bold;
   padding: 9px 18px;
-  border-radius: 5px;
+  border-radius: 6px;
   z-index: 120;
-  font-size: 15.5px;
-  box-shadow: 0 0 18px rgba(61, 255, 133, 0.35), 0 6px 16px rgba(0,0,0,0.6);
+  font-size: 15px;
+  box-shadow: 0 0 18px rgba(61, 255, 133, 0.3), 0 8px 18px rgba(0,0,0,0.68);
   display: none;
   max-width: 90vw;
   text-align: center;
@@ -1201,7 +1311,8 @@ body {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(3, 10, 7, 0.78);
+  background: rgba(5, 8, 6, 0.8);
+  backdrop-filter: blur(3px);
   display: none;
   align-items: center;
   justify-content: center;
@@ -1213,13 +1324,4 @@ body {
   max-width: 520px;
   width: 100%;
   margin-bottom: 0;
-}
-
-details.sdv-details summary {
-  cursor: pointer;
-  font-weight: bold;
-  font-size: 15.5px;
-  color: var(--vault-gold);
-  padding: 6px 4px;
-  user-select: none;
 }
